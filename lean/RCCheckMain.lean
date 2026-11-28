@@ -1,7 +1,7 @@
 import RCCheck.Check
 
-/-- Runs the same check as the Lean proof, as a standalone program.
-With an argument `n`, only entries of total length at most `n` are checked. -/
+/-- This program runs the same check as the Lean proof.
+With an argument `n`, the program checks only the entries of total length at most `n`. -/
 def main (args : List String) : IO UInt32 := do
   IO.println s!"entries: {RC.entriesL.length}"
   match args with

@@ -1,14 +1,14 @@
 import RollerCoaster.Defs
 
 /-!
-# `tDef` as a weighted count of turning triples
+# `tDef` is a weighted count of turning triples
 -/
 
 namespace RC
 
 open Finset
 
-/-- Number of interior positions of a list at which the direction changes. -/
+/-- The number of positions in a list where the direction changes. -/
 def turns : List ℤ → ℕ
   | a :: b :: c :: r => X a b c + turns (b :: c :: r)
   | _ => 0
@@ -85,7 +85,7 @@ theorem count_short (l : List ℤ) :
   rw [h, List.sum_map_add, List.sum_map_add, count_len, count_len, count_len]
   simp
 
-/-! ### sums of `turns` over sublists -/
+/-! ### Sums of `turns` over sublists -/
 
 def S (l : List ℤ) : ℕ := ((l.sublists').map turns).sum
 def S1 (a : ℤ) (l : List ℤ) : ℕ := ((l.sublists').map (fun τ => turns (a :: τ))).sum
@@ -101,7 +101,7 @@ theorem S2_cons (a b c : ℤ) (l : List ℤ) :
     S2 a b (c :: l) = S2 a b l + (2 ^ l.length * X a b c + S2 b c l) := by
   simp [S2, List.sublists'_cons, Function.comp_def, turns, List.sum_map_add]
 
-/-! ### weighted sums over index ranges -/
+/-! ### Weighted sums over index ranges -/
 
 def wA (x y : ℤ) (f : ℕ → ℤ) (n : ℕ) : ℕ :=
   ∑ k ∈ range n, 2 ^ (n - 1 - k) * X x y (f k)
@@ -160,7 +160,7 @@ theorem wC_succ (f : ℕ → ℤ) (n : ℕ) :
   rw [inner]
   ring
 
-/-! ### linking the two -/
+/-! ### The two sums are equal -/
 
 def gd (l : List ℤ) : ℕ → ℤ := fun i => l.getD i 0
 

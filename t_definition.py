@@ -1,8 +1,9 @@
-# t(pi) straight from Ahmed-Snevily's definition: sum over subsequences tau of length >= 3
-# of (#maximal increasing runs + #maximal decreasing runs) of contiguous entries.
+# t(pi) from the definition of Ahmed and Snevily.
+# t(pi) is the sum over all subsequences tau of length >= 3 of the number of runs of tau.
+# A run is a maximal increasing or maximal decreasing block of adjacent entries.
 import itertools, sys
 def runs(seq):
-    # number of maximal increasing runs (length>=2) + maximal decreasing runs (length>=2)
+    # The number of increasing runs plus the number of decreasing runs. A run has length >= 2.
     inc = dec = 0; prev = None
     for a, b in zip(seq, seq[1:]):
         d = 'u' if b > a else 'd'

@@ -1,4 +1,5 @@
-# Enumerate RC(n): repeatedly solve "t == target", block the solution and its 3 symmetric images, until INFEASIBLE.
+# List RC(n). Solve "t == target". Block the solution and its 3 symmetric images.
+# Do this again until the solver gives INFEASIBLE.
 import sys, time, json
 from ortools.sat.python import cp_model
 from t_formula import t as tfast

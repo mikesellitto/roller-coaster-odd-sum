@@ -1,11 +1,11 @@
 import RCCheck.Table
 
 /-!
-# The checker (plain Lean, no Mathlib)
+# The search (plain Lean, no Mathlib)
 
-Everything in this file is executable code. It is kept free of Mathlib so that it can be
-compiled natively. Its meaning is established in `RollerCoaster/Search.lean` and
-`RollerCoaster/Bound.lean`.
+This file contains only code that Lean can run. The file does not use Mathlib. Thus Lean can
+compile the file to native code. `RollerCoaster/Search.lean` and `RollerCoaster/Bound.lean`
+prove what the code means.
 -/
 
 namespace RC
@@ -17,31 +17,31 @@ def sumTo : Nat → (Nat → Nat) → Nat
   | 0, _ => 0
   | n + 1, F => sumTo n F + F n
 
-/-- Rank of every position in `ord`. -/
+/-- The rank of each position in `ord`. -/
 def ranks (ord : List Nat) : Array Nat :=
   ((List.range ord.length).map (fun i => ord.idxOf i)).toArray
 
-/-- Weight of the positions `i < j`, `i < a`, whose value is above that of `j`. -/
+/-- The weight of the positions `i < j`, `i < a`, with a value above the value of `j`. -/
 def Dc (rk : Nat → Nat) (a j : Nat) : Nat :=
   sumTo j (fun i => if i < a then (if rk i < rk j then 0 else 1 <<< i) else 0)
 
-/-- Weight of the positions `i < j`, `i < a`, whose value is below that of `j`. -/
+/-- The weight of the positions `i < j`, `i < a`, with a value below the value of `j`. -/
 def Uc (rk : Nat → Nat) (a j : Nat) : Nat :=
   sumTo j (fun i => if i < a then (if rk i < rk j then 1 <<< i else 0) else 0)
 
-/-- Value of slot `s`: the first `s` elements of `l` are below the new element. -/
+/-- The value of slot `s`. The first `s` elements of `l` are below the new element. -/
 def slotVal (D U : Nat → Nat) (l : List Nat) (s : Nat) : Nat :=
   ((l.take s).map D).sum + ((l.drop s).map U).sum
 
-/-- Maximum of `slotVal` over all slots. -/
+/-- The maximum of `slotVal` over all slots. -/
 def maxSlot (D U : Nat → Nat) : List Nat → Nat
   | [] => 0
   | j :: t => max (U j + (t.map U).sum) (D j + maxSlot D U t)
 
-/-- Insert `x` at slot `s`. -/
+/-- Put `x` in slot `s`. -/
 def insertAt (l : List Nat) (s x : Nat) : List Nat := l.take s ++ x :: l.drop s
 
-/-- Try to close a node with the window of the last `r` placed positions. -/
+/-- Try to close a node. Use the table entry for the last `r` positions of the prefix. -/
 def boundOK (lookup : List Nat → Nat → Option Nat) (N : Nat) (ord : List Nat) (rk : Nat → Nat)
     (budget : Nat) (r : Nat) : Bool :=
   if r < ord.length then
@@ -55,13 +55,13 @@ def boundOK (lookup : List Nat → Nat → Option Nat) (N : Nat) (ord : List Nat
         + 2 ^ (ord.length - r) * v ≤ budget)
   else false
 
-/-- A node is closed without branching. -/
+/-- The search closes the node and makes no branch. -/
 def closed (lookup : List Nat → Nat → Option Nat) (N R : Nat) (ord : List Nat) (budget : Nat) : Bool :=
   decide (N ≤ ord.length) ||
     (let A := ranks ord
      (List.range (R + 1)).reverse.any (boundOK lookup N ord (fun i => A.getD i 0) budget))
 
-/-- Branch on the slot of the next position. -/
+/-- Make one branch for each slot of the next position. -/
 def children (N : Nat) (ord : List Nat) (budget : Nat) (rec : List Nat → Nat → Bool) : Bool :=
   let A := ranks ord
   let Dl := ord.map (Dc (fun i => A.getD i 0) ord.length)
@@ -71,7 +71,8 @@ def children (N : Nat) (ord : List Nat) (budget : Nat) (rec : List Nat → Nat �
       rec (insertAt ord s ord.length)
         (budget - 2 ^ (N - 1 - ord.length) * ((Dl.take s).sum + (Ul.drop s).sum)))
 
-/-- The search. `true` means: remaining weight `≤ budget` for every completion. -/
+/-- The search. `true` means that the remaining weight is `≤ budget` for every sequence
+that starts with this prefix. -/
 def search (lookup : List Nat → Nat → Option Nat) (N R : Nat) : Nat → List Nat → Nat → Bool
   | 0, ord, budget => closed lookup N R ord budget
   | fuel + 1, ord, budget =>
@@ -113,7 +114,7 @@ def lookup (key : List Nat) (q : Nat) : Option Nat :=
   | some e => if e.key = key ∧ e.q = q then some e.v else none
   | none => none
 
-/-- Re-check every table entry. (Takes a `Unit` so that it is not run at load time.) -/
+/-- Check each table entry again. The `Unit` argument stops a run at load time. -/
 def checkAll (_ : Unit) : Bool :=
   entriesL.all (fun e => search lookup (e.key.length + e.q) 6 e.q e.key e.v)
     && (lookup [] 17 == some 667865)

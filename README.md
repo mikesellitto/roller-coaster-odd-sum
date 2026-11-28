@@ -2,73 +2,109 @@
 
 ## The conjecture
 
-Ahmed and Snevily (2013; [Open Problem Garden](https://www.openproblemgarden.org/op/roller_coaster_permutations), isitsolved IIS-O-5131).
+Ahmed and Snevily made the conjecture in 2013. It is Conjecture 2.4 of their [preprint](https://tanbir.github.io/files/preprints/ahmed_snevily_roller_coaster_permutations.pdf). It is on the [Open Problem Garden](https://www.openproblemgarden.org/op/roller_coaster_permutations). On isitsolved it is IIS-O-5131.
 
-For a sequence $\tau$, let $i(\tau)$ and $d(\tau)$ be the numbers of maximal increasing and maximal decreasing runs of contiguous entries. For a permutation $\pi$ of $[n]$, let $t(\pi)=\sum_{\tau}(i(\tau)+d(\tau))$, summed over all subsequences $\tau$ of $\pi$ of length at least 3. $RC(n)$ is the set of permutations that maximize $t$ ("Roller Coaster permutations"), and $t_{\max}(n)$ is the maximum.
+These are the definitions:
+
+- A run of a sequence is a maximal increasing or maximal decreasing block of at least two adjacent entries.
+- $i(\tau)$ is the number of increasing runs of the sequence $\tau$.
+- $d(\tau)$ is the number of decreasing runs of $\tau$.
+- $t(\pi)=\sum_{\tau}(i(\tau)+d(\tau))$ for a permutation $\pi$ of $[n]$. The sum is over all subsequences $\tau$ of $\pi$ of length at least 3.
+- $t_{\max}(n)$ is the maximum of $t$ over all permutations of $[n]$.
+- $RC(n)$ is the list of permutations with $t(\pi)=t_{\max}(n)$. These are the Roller Coaster permutations.
 
 > **Odd Sum conjecture.** Let $\pi\in RC(n)$. If $n=2k+1$, then $\pi_j+\pi_{n-j+1}$ is odd for $1\le j\le k$. If $n=2k$, then $\pi_j+\pi_{n-j+1}=2k+1$ for $1\le j\le k$.
 
 ## Result
 
-**The odd case fails at $n=17$.**
+**The odd case is false at $n=17$.**
 
 $$\pi = (8, 14, 3, 15, 6, 10, 2, 17, 7, 12, 1, 16, 5, 11, 4, 13, 9)$$
 
-- $t(\pi)=798783=t_{\max}(17)$, so $\pi\in RC(17)$.
-- $\pi_4+\pi_{14}=15+11=26$ and $\pi_6+\pi_{12}=10+16=26$ are even.
+- $t(\pi)=798783=t_{\max}(17)$. Thus $\pi\in RC(17)$.
+- $\pi_4+\pi_{14}=15+11=26$. This pair sum is even.
+- $\pi_6+\pi_{12}=10+16=26$. This pair sum is even.
 
-The parity of each pair sum is unchanged by reversal and by complement ($a\mapsto 18-a$), so the three symmetric images of $\pi$ violate the conjecture too.
+Reversal does not change the parity of a pair sum. The complement $a\mapsto 18-a$ does not change it. Thus the three symmetric images of $\pi$ also violate the conjecture.
 
-This permutation appears in Table 2.1 of Netto's 2021 thesis ([PESC/UFRJ](https://pesc.coppe.ufrj.br/uploadfile/publicacao/3043.pdf)), which reports $t_{\max}(17)=798783$ as the optimum of an integer program solved with Gurobi. The thesis doesn't discuss the Odd Sum conjecture.
+This permutation is not new. It is in Table 2.1 of the 2022 thesis of Netto ([PESC/UFRJ](https://pesc.coppe.ufrj.br/uploadfile/publicacao/3043.pdf)). It is also in the paper of Botler and Netto, [New Bounds on Roller Coaster Permutations](https://sol.sbc.org.br/index.php/etc/article/view/16378) (2021). The thesis gives $t_{\max}(17)=798783$ as the maximum of an integer program. The solver was Gurobi. The paper gives $798783$ as an improved lower bound. These two works do not mention the Odd Sum conjecture.
+
+Ahmed and Snevily give $798471$ as a lower bound for $t_{\max}(17)$. The maximum is larger than this value.
+
+We give two new results:
+
+- The permutation violates the Odd Sum conjecture.
+- A Lean proof shows that $t_{\max}(17)=798783$.
 
 ## Lean proof
 
-`lean/` holds a Lean 4 (Mathlib) proof of the whole statement. The final theorems, in `lean/RollerCoaster/Main.lean`:
+The folder `lean/` contains a Lean 4 proof of the result in the section above. The proof uses Mathlib. The file `lean/RollerCoaster/Main.lean` contains the final theorems:
 
 ```lean
 theorem t_le_17 (π : Equiv.Perm (Fin 17)) : t π ≤ 798783
 theorem t_pi0 : t pi0 = 798783
 theorem pi0_isRollerCoaster : IsRollerCoaster pi0
+theorem oddSumConjectureOdd_false : ¬ OddSumConjectureOdd
 theorem oddSumConjecture_false : ¬ OddSumConjecture
 ```
 
-How it's put together:
+`OddSumConjecture` is the odd case and the even case together. The proof shows that the odd case is false.
 
-- `Defs.lean`: `tDef`, the statistic exactly as defined (sum over all subsequences of length at least 3 of the number of maximal increasing runs plus maximal decreasing runs).
-- `Formula.lean`: `tDef` equals the weighted triple count used below. Ordinary proof, no computation.
-- `RCCheck/Check.lean`: a branch-and-bound search written in plain Lean. It places positions left to right and closes a node with a bound built from smaller instances of the same problem.
-- `Search.lean`: proof that the search is sound. If it returns `true`, the bound holds for every sequence.
-- `RCCheck/Table.lean`: 5012 claimed bounds for smaller instances. This is a certificate, not trusted input: Lean re-proves every entry with the verified search, each one using only smaller entries.
-- `Bound.lean`: runs the check and concludes `W f 0 0 17 ≤ 667865`, which is `t ≤ 798783`.
+The files have these functions:
+
+- `Defs.lean` defines `tDef`. This is the statistic $t$. The Lean definition follows the definition above.
+- `Formula.lean` proves that `tDef` is equal to a weighted count of triples. This proof uses no computation.
+- `RCCheck/Check.lean` contains a branch-and-bound search. The search is plain Lean code. The search puts the positions in order from left to right. The search closes a node with a bound from smaller instances of the same problem.
+- `Search.lean` proves that the search is sound. If the search gives `true`, then the bound is correct for every sequence.
+- `RCCheck/Table.lean` contains a table of 5012 entries. Each entry is a bound. 5011 entries are for smaller instances. One entry is for the full problem. The proof does not trust the table. The search checks each entry again. This check is the `native_decide` computation `checkAll_true`. The check of an entry uses only smaller entries.
+- `Bound.lean` runs the search on the table. The result is `W f 0 0 17 ≤ 667865`. This is the same as $t\le 798783$.
+
+Build the proof with this command. The build of `Bound.lean` uses approximately 7 GB of memory.
 
 ```bash
-cd lean && lake build && lake env lean Audit.lean
+cd lean && lake exe cache get && lake build && lake env lean Audit.lean
 ```
 
-Axioms (full output in `lean/AXIOMS.txt`): `propext`, `Classical.choice`, `Quot.sound`, plus one `native_decide` axiom for each of two computations: the table check (`checkAll_true`, about 9.5 million search nodes, roughly 16 minutes) and the evaluation of `t` on the counterexample (`t_pi0`). So the proof trusts the Lean compiler for those two computations. Everything else is checked by the kernel.
+The file `lean/AXIOMS.txt` contains the full list of axioms. The list has two parts:
 
-`tDef` treats an equal adjacent pair as a descent. That never matters here because a permutation has distinct entries.
+- The standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+- One `native_decide` axiom for each of two computations.
 
-The search itself was first written in C (`lean/tools/gen_table.c`), where it also returns 798783.
+The two computations are:
+
+- The check of the table (`checkAll_true`). The search opens approximately 9.5 million nodes. The computation takes approximately 16 minutes.
+- The value of $t$ for the counterexample (`t_pi0`).
+
+Thus the proof trusts the Lean compiler, the C compiler and the Lean runtime for these two computations. The Lean kernel checks all other steps.
+
+`tDef` counts two equal adjacent entries as a decrease. A permutation has no equal entries. Thus this rule has no effect on the result.
+
+The file `lean/tools/gen_table.c` contains the first version of the search, in C. The C search also gives 798783. The command is `./gen_table 17 6 12`.
 
 ## Why 798783 is the maximum
 
-A subsequence with $r$ runs has $r-1$ turning points, so
+A turning point of a sequence is an entry that is a peak or a valley. A subsequence with $r$ runs has $r-1$ turning points. Thus
 
 $$t(\pi)=\Bigl(2^n-1-n-\tbinom n2\Bigr)+\sum_{i<j<k,\ \pi_j\notin[\min(\pi_i,\pi_k),\max(\pi_i,\pi_k)]}2^{\,n-(k-i+1)}.$$
 
-The term for $(i,j,k)$ counts the subsequences in which $i,j,k$ are consecutive chosen positions and $j$ is a peak or valley. Maximizing this is an integer program over the pairwise order variables $o_{ab}=[\pi_a<\pi_b]$ with transitivity constraints.
+This formula is Theorem 1 of Botler and Netto (2021). It is also Theorem 2.6 of the thesis of Netto.
 
-Independently of the Lean proof, three solvers and four separately written models give the same optimum for $n=17$ (logs in `logs/`):
+The term for $(i,j,k)$ counts the subsequences in which $\pi_i,\pi_j,\pi_k$ are three consecutive entries. The number of these subsequences is $2^{n-(k-i+1)}$. The term is in the sum only if $\pi_j$ is a turning point.
 
-| Solver | Method | Result |
+The maximum of this sum is an integer program. The variables are the order variables $o_{ab}=[\pi_a<\pi_b]$. The constraints are the transitivity constraints.
+
+Three solvers give the same maximum for $n=17$. A fourth run shows that no larger value is possible. These results do not use the Lean proof. The folder `logs/` contains the logs of our runs. We did not run Gurobi.
+
+| Solver | Model | Result |
 |---|---|---|
-| Gurobi (Netto 2021) | MILP | 798783, reported optimal |
-| OR-tools CP-SAT (`optimum_cpsat.py`) | CP/SAT with LP | 798783, proved optimal in about 25 s |
-| HiGHS (`optimum_highs.py`) | branch and cut | 798783, proved optimal in about 40 s, gap 0 |
-| CP-SAT, reviewer's model (`reviewer_infeasibility_model.py`) | pure Boolean, no symmetry breaking | $t\ge 798784$ is infeasible (156 s) |
+| Gurobi (Netto 2022) | MILP | 798783. The thesis says that this is the maximum. |
+| OR-tools CP-SAT (`optimum_cpsat.py`) | CP/SAT with LP | 798783. The solver proves that this is the maximum in approximately 50 s. |
+| HiGHS (`optimum_highs.py`) | branch and cut | 798783. The solver proves that this is the maximum in approximately 40 s. |
+| CP-SAT, second model (`reviewer_infeasibility_model.py`) | Boolean model, no symmetry breaking | $t\ge 798784$ is infeasible (156 s). |
 
-The same models reproduce every published value: $t_{\max}(3..13)$ from Ahmed and Snevily's exhaustive search, and $81350, 174954, 374409$ for $n=14,15,16$. A core-guided MaxSAT solver (`optimum_maxsat.py`, RC2) also reproduces $n\le 15$; it's too slow to finish $n=17$.
+The CP-SAT model gives the same values as the published values for $n=14,15,16$. These values are $81350$, $174954$ and $374409$. Ahmed and Snevily give them as conjectured values or lower bounds. Netto gives them as maxima. The folder `logs/` contains the CP-SAT log for $n=14,\dots,17$.
+
+The MaxSAT solver RC2 (`optimum_maxsat.py`) gives the same value for $n=15$. We have no RC2 result for $n=17$.
 
 ## Checks
 
@@ -76,31 +112,80 @@ The same models reproduce every published value: $t_{\max}(3..13)$ from Ahmed an
 python3 check.py
 ```
 
-Standard library only. It computes $t$ directly from the definition over all $2^{17}$ subsequences, confirms it matches the formula above (exhaustively for $n\le 7$, and at random for $n=13$), reproduces $t_{\max}(3..9)$ by brute force, and confirms $t(\pi)=798783$ with the two even pair sums.
+This script uses only the standard library. The script does these checks:
+
+- It calculates $t$ from the definition, over all $2^{17}$ subsequences.
+- It compares the definition with the formula for all permutations with $n\le 7$.
+- It compares the definition with the formula for random permutations with $n=13$.
+- It calculates $t_{\max}(n)$ for $n=3,\dots,9$ by a full search.
+- It calculates $RC(n)$ for $n=3,\dots,6$ from the definition. It compares the result with the published lists. The lists are equal.
+- It checks that $t(\pi)=798783$.
+- It checks that a pair sum is even. It prints the even pair sums.
 
 ```bash
-python optimum_cpsat.py 17 600
+python3 optimum_cpsat.py 17 600
 ```
 
 ```bash
-python optimum_highs.py 17 3000
+python3 optimum_highs.py 17 3000
 ```
 
-These need `ortools` and `scipy`.
+These two scripts need `ortools` and `scipy`. The script `optimum_maxsat.py` needs `python-sat`.
 
-## Smaller cases
+```bash
+python3 compare_published.py
+```
 
-Complete enumerations (`enumerate_rc.py`; logs in `logs/`, lists in `data/`) give $|RC(13)|=64$, $|RC(14)|=4$ and $|RC(15)|=128$, and every one of those permutations satisfies the Odd Sum conjecture. Brute force gives the same for $n\le 9$. So $n=17$ is the first odd length where it fails.
+This script compares our lists of $RC(n)$ for $n=3,\dots,13$ with the lists in the preprint of Ahmed and Snevily. The lists are equal.
 
-For $n=17$, `data/rc17_known_members.json` lists 68 members of $RC(17)$ found so far (local search plus solver runs, closed under reversal and complement). All 68 violate the conjecture. The complete list of $RC(17)$ is not yet known.
+## Full lists of $RC(n)$
+
+A full search over all permutations gives $RC(n)$ for $n=3,\dots,12$ (`enumerate_rc_bruteforce.c`). The script `enumerate_rc.py` gives $RC(n)$ for $n=13,\dots,17$. This script uses the solver CP-SAT. It finds a permutation with $t=t_{\max}(n)$. It blocks the permutation and its symmetric images. It does these steps again until no permutation remains. The folder `logs/` contains the logs. The script writes each list to the file `rc<n>.json`. The folder `data/` contains these files for $n=13,\dots,17$. The commands are `python3 enumerate_rc.py <n> <tmax>` and `./enumerate_rc_bruteforce <n>`.
+
+| $n$ | $t_{\max}(n)$ | $\lvert RC(n)\rvert$ | Members that violate the conjecture | Method |
+|---|---|---|---|---|
+| 3 | 2 | 4 | 0 | full search |
+| 5 | 37 | 8 | 0 | full search |
+| 7 | 270 | 16 | 0 | full search |
+| 9 | 1523 | 32 | 0 | full search |
+| 11 | 7768 | 64 | 0 | full search |
+| 13 | 37405 | 64 | 0 | CP-SAT |
+| 15 | 174954 | 128 | 0 | CP-SAT |
+| 17 | 798783 | 128 | 128 | CP-SAT, two runs |
+
+For even $n$, the lists are:
+
+- $|RC(n)|=4$ for $n=4,6,8,10,12$. The method is a full search.
+- $|RC(n)|=4$ for $n=14,16$. The method is CP-SAT.
+- Each of these permutations satisfies the even case of the conjecture.
+
+Thus each member of $RC(n)$ satisfies the Odd Sum conjecture for each odd $n\le 15$. All 128 members of $RC(17)$ violate the conjecture. Thus $n=17$ is the first odd length that violates the conjecture.
+
+The Lean proof does not use these lists. The Lean proof shows only two facts. The first fact is that $t_{\max}(17)=798783$. The second fact is that one member of $RC(17)$ violates the conjecture. The lists for $n\ge 13$ are correct if the CP-SAT result `INFEASIBLE` is correct.
 
 ## Not verified
 
-- The Lean proof uses `native_decide` twice, so it trusts the Lean compiler in addition to the kernel.
-- The complete list of $RC(17)$ and of $RC(16)$.
-- The reading of $i(\tau)+d(\tau)$ as the number of maximal monotone runs is the one that reproduces Ahmed and Snevily's published $t_{\max}$ values for $n=3..13$. Their paper itself was not consulted; the statement is taken from the Open Problem Garden entry. The Lean definition `tDef` formalizes that reading.
-- The even case of the conjecture and the counting conjecture $|RC(2k+1)|=2^j$, $j\le k+1$, are not addressed.
+- The Lean proof uses `native_decide` two times. Thus the proof trusts the Lean compiler, the C compiler and the Lean runtime. The Lean kernel does not check these two computations.
+- The full lists of $RC(n)$ for $n\ge 13$ come from a solver. The full lists for $n\le 12$ come from a C program. No proof assistant checked these lists.
+- We did not run Gurobi. We give the Gurobi result from the thesis of Netto.
+- The folder has no log for the Lean build time, the Lean memory use, the number of nodes, the kernel test or the isitsolved verdict.
+- We read the preprint of Ahmed and Snevily on the site of Ahmed. We did not read the journal version (Bull. ICA 68, 2013).
+- The preprint says that a sequence of contiguous numbers has at least two numbers. We read such a sequence as a run. A run is maximal. Botler and Netto use the same definition. With this definition, our lists of $RC(n)$ for $n=3,\dots,13$ are equal to the lists in the preprint. The Lean definition `tDef` uses this definition.
+- Example 1.2 of Adamczak (arXiv:1605.02415) gives $t(1324)=8$. Ahmed and Snevily give $t(1324)=9$. Our definition gives $9$. Thus the example of Adamczak has an error.
+- The isitsolved Lean check does not accept `native_decide`. Its verdict for this proof is `NATIVE_DECIDE`. A kernel-only run of the search is not practical at this time. A test of one small table entry took 142 seconds in the kernel. A larger test used all the memory.
+- We do not prove or disprove the even case of the conjecture. We checked the even case only for the lengths in the section above.
+- We do not prove or disprove the counting conjecture $|RC(2k+1)|=2^j$, $j\le k+1$. The values in the table agree with it.
 
 ## Prior work
 
-Searched on 28 November 2026: the Open Problem Garden entry (no comments), Adamczak (arXiv:1605.02415), arXiv:1703.08735, Netto's thesis, GitHub and web search. No statement that the Odd Sum conjecture fails was found.
+We searched on 28 November 2026. We searched these sources:
+
+- The Open Problem Garden entry. It has no comments.
+- The preprint of Ahmed and Snevily.
+- Adamczak, arXiv:1605.02415. This note says that a proof of the Odd Sum conjecture is a goal. The note contains no proof of the conjecture. Netto gives a counterexample to the main argument of the note.
+- Adamczak, arXiv:1703.08735. Version 2 of this paper disputes the counterexample of Netto. This paper does not mention the Odd Sum conjecture.
+- The thesis of Netto.
+- Botler and Netto, New Bounds on Roller Coaster Permutations (2021).
+- OEIS, GitHub and the web.
+
+We found no statement that the Odd Sum conjecture is false. We found no proof of the conjecture.

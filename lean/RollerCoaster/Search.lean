@@ -2,19 +2,22 @@ import RollerCoaster.Defs
 import RCCheck.Check
 
 /-!
-# A verified branch-and-bound search for an upper bound on `W`
+# The branch-and-bound search gives a correct upper bound on `W`
 
-Positions `0, 1, 2, …` are placed from left to right. A node of the search is the list `ord`
-of the positions placed so far, sorted by value (`IsOrd`). Placing the next position means
-choosing its slot in `ord`.
+The search puts the positions `0, 1, 2, …` in order from left to right. A node of the search
+is a list `ord`. The list contains the positions of the prefix, sorted by value (`IsOrd`).
+The search puts the next position into one slot of `ord`.
 
-`search` returns `true` only if every sequence whose first positions are ordered like `ord`
-has remaining weight at most `budget` (`search_sound`). A node is closed either because no
-position is left, or by a bound that combines
+`search` gives `true` only if the bound is correct (`search_sound`). The bound says that the
+remaining weight is at most `budget` for every sequence with a prefix in the order `ord`.
 
-* a table entry for the last `r` placed positions (a smaller instance of the same problem,
-  justified by `Valid`), and
-* an elementary bound on the triples whose leftmost position lies before that window.
+The search closes a node in one of two conditions:
+
+* No position remains.
+* The sum of two bounds is at most `budget`. The first bound is a table entry for the last
+  `r` positions of the prefix. A table entry is a smaller instance of the same problem
+  (`Valid`). The second bound is for the triples with a first position before these `r`
+  positions.
 -/
 
 namespace RC
@@ -24,18 +27,18 @@ open Finset
 /-- `f` is injective on `{0, …, N-1}`. -/
 def InjOnN (f : ℕ → ℤ) (N : ℕ) : Prop := ∀ i, i < N → ∀ j, j < N → f i = f j → i = j
 
-/-- `ord` lists the positions `0, …, m-1` in increasing order of their values. -/
+/-- `ord` contains the positions `0, …, m-1`, sorted by increasing value. -/
 def IsOrd (f : ℕ → ℤ) (m : ℕ) (ord : List ℕ) : Prop :=
   ord.Pairwise (fun x y => f x < f y) ∧ ord.Perm (List.range m)
 
-/-- A table entry: every sequence of length `key.length + q` whose first `key.length`
-positions are ordered like `key` has weight at most `v` on the triples that end after
-the prefix. -/
+/-- A table entry is correct. Take a sequence of length `key.length + q`. Its first
+`key.length` positions have the order `key`. Then the triples with a last position after
+the prefix have a weight of at most `v`. -/
 def Valid (key : List ℕ) (q v : ℕ) : Prop :=
   ∀ f : ℕ → ℤ, InjOnN f (key.length + q) → IsOrd f key.length key →
     W f 0 key.length (key.length + q) ≤ v
 
-/-! ## Basic lemmas -/
+/-! ## First lemmas -/
 
 theorem sumTo_eq (n : ℕ) (F : ℕ → ℕ) : sumTo n F = ∑ i ∈ range n, F i := by
   induction n with
@@ -66,7 +69,7 @@ theorem sum_range_eq_ord {f : ℕ → ℤ} {m : ℕ} {ord : List ℕ} (h : IsOrd
     ∑ j ∈ range m, F j = (ord.map F).sum := by
   rw [sum_range_eq_list]; exact ((h.2.map F).sum_eq).symm
 
-/-- The order of values is the order of ranks. -/
+/-- The order of the values is the same as the order of the ranks. -/
 theorem ordLt {f : ℕ → ℤ} {m : ℕ} {ord : List ℕ} (h : IsOrd f m ord) {i j : ℕ}
     (hi : i < m) (hj : j < m) : f i < f j ↔ ord.idxOf i < ord.idxOf j := by
   have hi' := (ord_mem h).2 hi
@@ -220,14 +223,14 @@ theorem isOrd_insert {f : ℕ → ℤ} {m : ℕ} {ord : List ℕ} (h : IsOrd f m
 
 /-! ## Weights -/
 
-/-- Inner sum of `W` for a fixed right end `k`. -/
+/-- The inner sum of `W` for one last position `k`. -/
 def In (f : ℕ → ℤ) (a k : ℕ) : ℕ :=
   ∑ j ∈ range k, ∑ i ∈ range j, if a ≤ i then 2 ^ (i - a) * X (f i) (f j) (f k) else 0
 
 theorem W_eq (f : ℕ → ℤ) (a m N : ℕ) :
     W f a m N = ∑ k ∈ Ico m N, 2 ^ (N - 1 - k) * In f a k := rfl
 
-/-- Triples `i < j < m`, `i < a`, against a right end of value `v`. -/
+/-- The weight of the triples `i < j < m`, `i < a`, with a last entry of value `v`. -/
 def T (f : ℕ → ℤ) (a m : ℕ) (v : ℤ) : ℕ :=
   ∑ j ∈ range m, ∑ i ∈ range j, if i < a then 2 ^ i * X (f i) (f j) v else 0
 

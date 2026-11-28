@@ -1,0 +1,5 @@
+1 3 2 
+2 1 3 
+2 3 1 
+3 1 2 
+RESULT n=3 tmax=2 |RC|=4 violating_odd_sum=0 complete=True

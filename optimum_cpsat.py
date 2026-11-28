@@ -9,7 +9,7 @@ for a in range(n):
     for b in range(a + 1, n):
         v = m.NewBoolVar(f'w{a}_{b}'); w[a, b] = v
         m.Add(x[a] < x[b]).OnlyEnforceIf(v); m.Add(x[a] > x[b]).OnlyEnforceIf(v.Not())
-# transitivity
+# Transitivity constraints.
 for a in range(n):
     for b in range(a + 1, n):
         for c in range(b + 1, n):
@@ -23,7 +23,8 @@ for i in range(n):
         wt = 1 << (n - (k - i + 1))
         for j in range(i + 1, k):
             z = m.NewBoolVar('')
-            # z = 1 iff pi_j outside [pi_i, pi_k]  <=>  (pi_i<pi_j) == (pi_k<pi_j) <=> w[i,j] != w[j,k]
+            # z = 1 iff pi_j is not in [pi_i, pi_k].
+            # This is the same as (pi_i<pi_j) == (pi_k<pi_j), and the same as w[i,j] != w[j,k].
             m.AddBoolOr([z.Not(), w[i, j], w[j, k]]); m.AddBoolOr([z.Not(), w[i, j].Not(), w[j, k].Not()])
             terms.append(wt * z)
 m.Maximize(sum(terms))

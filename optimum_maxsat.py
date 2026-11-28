@@ -1,5 +1,6 @@
-# Independent check with a core-guided MaxSAT solver (RC2 / PySAT). Pure Boolean model:
-# o[a][b] (a<b) = "pi_a < pi_b"; transitivity clauses make o a strict total order (= a permutation).
+# Check with the MaxSAT solver RC2 from PySAT. The model is Boolean.
+# o[a][b] (a<b) means "pi_a < pi_b".
+# The transitivity clauses make o a strict total order. A strict total order is a permutation.
 import sys, time
 from pysat.formula import WCNF
 from pysat.examples.rc2 import RC2Stratified

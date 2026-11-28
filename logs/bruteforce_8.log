@@ -1,0 +1,5 @@
+4 3 7 1 8 2 6 5 
+4 6 2 8 1 7 3 5 
+5 3 7 1 8 2 6 4 
+5 6 2 8 1 7 3 4 
+RESULT n=8 tmax=653 |RC|=4 violating_odd_sum=0 complete=True

@@ -1,0 +1,5 @@
+3 2 6 1 5 4 
+3 5 1 6 2 4 
+4 2 6 1 5 3 
+4 5 1 6 2 3 
+RESULT n=6 tmax=106 |RC|=4 violating_odd_sum=0 complete=True

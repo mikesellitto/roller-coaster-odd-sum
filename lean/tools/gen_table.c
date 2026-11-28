@@ -1,6 +1,7 @@
-// Windowed Russian-doll B&B. gain form. See notes.
-// G(r,p,q): max over extensions of a length-r prefix with pattern p by q elements of
-//   sum over triples i<j<k, k>=r of 2^{(r+q)-1-k+i} [j peak/valley wrt i,k].
+// Branch-and-bound search with a table of bounds for smaller instances.
+// G(r,p,q) is a maximum. Start with a prefix of length r with pattern p. Add q elements.
+// G(r,p,q) is the maximum of the sum over triples i<j<k, k>=r, of 2^{(r+q)-1-k+i} [j is a peak or valley for i,k].
+// Arguments: N R NMAX. The output is one packed table entry on each line.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +27,7 @@ static void push(const St *s, int slot, St *t) {
     memcpy(t->pos + slot + 1, s->pos + slot, (m - slot) * sizeof(int)); memcpy(t->d + slot + 1, s->d + slot, (m - slot) * sizeof(ll)); memcpy(t->u + slot + 1, s->u + slot, (m - slot) * sizeof(ll));
     t->m = m + 1;
 }
-// upper bound on future gain at state s, total length N
+// An upper bound on the remaining weight at state s. The total length is N.
 static ll bound(const St *s, int N) {
     int m = s->m, q = N - m; ll bestb = -1;
     int rhi = m - 1 < R ? m - 1 : R; if (rhi < 0) rhi = 0;
@@ -72,7 +73,7 @@ static ll G(int r, int pidx, int q) {
         if (vmode) { if (!ver[r][q]) ver[r][q] = calloc(fact[r], 1);
             if (!ver[r][q][pidx]) { ver[r][q][pidx] = 1; ventries++; St s0 = build(r, pidx); ll save = best; best = tab[r][q][pidx]; dfs(&s0, r + q, 0, 0); best = save; } }
         return tab[r][q][pidx]; }
-    // build prefix state from pattern index
+    // Make the prefix state from the pattern index.
     int seq[RMAX], used[RMAX] = {0}, idx = pidx, dig[RMAX];
     for (int a = r - 1; a >= 0; a--) { dig[a] = idx % (r - a); idx /= (r - a); }
     for (int a = 0; a < r; a++) { int l = dig[a], c = 0; for (int v = 0; v < r; v++) if (!used[v]) { if (c == l) { seq[a] = v; used[v] = 1; break; } c++; } }

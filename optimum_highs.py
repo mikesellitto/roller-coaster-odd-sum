@@ -1,4 +1,4 @@
-# Third engine: HiGHS branch-and-cut MILP on the linear-ordering formulation.
+# The solver HiGHS. A branch-and-cut MILP on the linear order model.
 import sys, time, numpy as np
 from scipy.optimize import milp, LinearConstraint, Bounds
 from scipy.sparse import lil_matrix

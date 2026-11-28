@@ -3,10 +3,10 @@ import RollerCoaster.Search
 /-!
 # The bound `W f 0 0 17 ≤ 667865`
 
-The table in `RCCheck/Table.lean` lists claimed bounds for small instances with a fixed
-prefix order. `checkAll` re-proves every entry with the verified `search`, where an entry may
-only use entries of strictly smaller total length. The last entry is the full problem of
-length 17.
+`RCCheck/Table.lean` contains a table of bounds for small instances. Each instance has a
+prefix with a given order. `checkAll` proves each entry again with `search`. The proof of an
+entry uses only entries of smaller total length. The entry with the largest total length is
+the full problem of length 17.
 -/
 
 namespace RC
@@ -58,7 +58,7 @@ theorem table_valid (hc : checkAll () = true) :
 
 theorem checkAll_true : checkAll () = true := by native_decide
 
-/-- **Main bound.** Every sequence of 17 distinct integers has weight at most 667865. -/
+/-- **Main bound.** Each sequence of 17 different integers has a weight of at most 667865. -/
 theorem W_le_17 (f : ℕ → ℤ) (hinj : InjOnN f 17) : W f 0 0 17 ≤ 667865 := by
   have hc := checkAll_true
   have hl : lookup [] 17 = some 667865 := by
