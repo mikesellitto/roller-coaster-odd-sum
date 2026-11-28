@@ -1,6 +1,10 @@
-import KCheck.Search
+module
+
+public import KCheck.Search
 
 /-! The lists of all keys. `tools/gen_cert.py` makes this file. -/
+
+@[expose] public section
 
 namespace RC
 
@@ -5972,3 +5976,5 @@ def ords7_12 : List (List Nat) := [
 def ords7 : List (List Nat) := ords7_0 ++ ords7_1 ++ ords7_2 ++ ords7_3 ++ ords7_4 ++ ords7_5 ++ ords7_6 ++ ords7_7 ++ ords7_8 ++ ords7_9 ++ ords7_10 ++ ords7_11 ++ ords7_12
 
 end RC
+
+end

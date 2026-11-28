@@ -1,4 +1,8 @@
-import KCheck.Tab
+module
+
+public import KCheck.Tab
+
+@[expose] public section
 
 /-!
 # The search (plain Lean, no Mathlib)
@@ -142,3 +146,5 @@ def checkEntry (q : Nat) (key : List Nat) : Bool :=
   | some v => search (key.length + q) q key.length (mkSt key) v
 
 end RC
+
+end

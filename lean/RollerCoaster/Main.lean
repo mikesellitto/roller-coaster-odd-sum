@@ -1,6 +1,10 @@
-import RollerCoaster.Bound
-import RollerCoaster.Formula
-import RollerCoaster.Value
+module
+
+public import RollerCoaster.Bound
+public import RollerCoaster.Formula
+public import RollerCoaster.Value
+
+@[expose] public section
 
 /-!
 # The Odd Sum conjecture for Roller Coaster permutations is false at n = 17
@@ -112,7 +116,20 @@ theorem oddSumConjectureOdd_false : ¬ OddSumConjectureOdd := by
   revert h1
   decide
 
+/-- A permutation of length 17 has `t = 798783`. Thus `798783` is the maximum of `t` for
+`n = 17`. -/
+theorem t_max_17_attained : ∃ π : Equiv.Perm (Fin 17), t π = 798783 := ⟨pi0, t_pi0⟩
+
+/-- A Roller Coaster permutation of length 17 has an even sum `π_4 + π_14`. Here the positions
+start at 0, thus these are the positions `3` and `13`. -/
+theorem rc17_even_pair :
+    ∃ π : Equiv.Perm (Fin 17), IsRollerCoaster π ∧
+      Even ((((π 3 : Fin 17) : ℕ) + 1) + (((π 13 : Fin 17) : ℕ) + 1)) :=
+  ⟨pi0, pi0_isRollerCoaster, by decide⟩
+
 /-- **The Odd Sum conjecture is false.** -/
 theorem oddSumConjecture_false : ¬ OddSumConjecture := fun h => oddSumConjectureOdd_false h.1
 
 end RC
+
+end

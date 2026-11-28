@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Roller Coaster permutations: definitions
@@ -50,3 +54,5 @@ def W (f : ℕ → ℤ) (a m N : ℕ) : ℕ :=
     if a ≤ i then 2 ^ (i - a) * X (f i) (f j) (f k) else 0
 
 end RC
+
+end

@@ -1,1 +1,3 @@
-import RollerCoaster.Main
+module
+
+public import RollerCoaster.Main

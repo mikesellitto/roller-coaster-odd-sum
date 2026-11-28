@@ -104,7 +104,7 @@ for (r, q), es in sorted(entries.items()):
     asm.append("\n".join(lines) + "\n"); cert_rq[(r, q)] = f"eg_{r}_{q}"
 
 # ords
-ordsL = ["import KCheck.Search", "", "/-! The lists of all keys. `tools/gen_cert.py` makes this file. -/", "", "namespace RC", ""]
+ordsL = ["module", "", "public import KCheck.Search", "", "/-! The lists of all keys. `tools/gen_cert.py` makes this file. -/", "", "@[expose] public section", "", "namespace RC", ""]
 for r in sorted(ords):
     ks = ords[r]; ch = [ks[j:j + 400] for j in range(0, len(ks), 400)]
     for j, c in enumerate(ch):
@@ -112,7 +112,7 @@ for r in sorted(ords):
     ordsL.append(f"def ords{r} : List (List Nat) := " + " ++ ".join(f"ords{r}_{j}" for j in range(len(ch))) + "\n")
     kth(f"ords_eq_{r}", f"allOrds {r} = ords{r}", 1 + len(ks) // 5)
     kth(f"ords_len_{r}", f"ords{r}.length = {len(ks)}", 1 + len(ks) // 50)
-ordsL.append("end RC\n")
+ordsL.append("end RC\n\nend\n")
 open('Cert/Ords.lean', 'w').write("\n".join(ordsL))
 kth("ords_eq_0", "allOrds 0 = [[]]", 1)
 for r in range(0, 8):
@@ -124,24 +124,24 @@ kth("main_lookup", "lookup [] 17 = some 667865", 1)
 # data modules
 ND = 8
 for j in range(ND):
-    body = ["import KCheck.Search", "", "/-! Nodes of the search tree. `tools/gen_cert.py` makes this file. -/", "", "namespace RC", ""] + data[j::ND] + ["end RC\n"]
+    body = ["module", "", "public import KCheck.Search", "", "/-! Nodes of the search tree. `tools/gen_cert.py` makes this file. -/", "", "@[expose] public section", "", "namespace RC", ""] + data[j::ND] + ["end RC\n\nend\n"]
     open(f'Cert/Data{j}.lean', 'w').write("\n".join(body))
 # kernel modules, balanced by cost
 kern.sort(key=lambda x: -x[0]); mods = [[0, []] for _ in range(NMOD)]
 for c, t in kern:
     m_ = min(mods, key=lambda x: x[0]); m_[0] += c; m_[1].append(t)
-imports = "import Cert.Ords\n" + "".join(f"import Cert.Data{j}\n" for j in range(ND))
+imports = "module\n\npublic import Cert.Ords\n" + "".join(f"public import Cert.Data{j}\n" for j in range(ND))
 for j, (c, ts) in enumerate(mods):
-    open(f'Cert/K{j}.lean', 'w').write(imports + "\nset_option Elab.async false\n" + f"\n/-! Kernel checks. `tools/gen_cert.py` makes this file. The cost is {c} nodes. -/\n\nnamespace RC\n\n" + "\n".join(ts) + "\nend RC\n")
+    open(f'Cert/K{j}.lean', 'w').write(imports + "\nset_option Elab.async false\n" + f"\n/-! Kernel checks. `tools/gen_cert.py` makes this file. The cost is {c} nodes. -/\n\npublic section\n\nnamespace RC\n\n" + "\n".join(ts) + "\nend RC\n\nend\n")
 # assembly
-A = ["import RollerCoaster.KSound"] + [f"import Cert.K{j}" for j in range(NMOD)] + ["",
-     "/-! The certificate. `tools/gen_cert.py` makes this file. This file puts the kernel checks together. -/", "", "namespace RC", ""] + asm
+A = ["module", "", "public import RollerCoaster.KSound"] + [f"public import Cert.K{j}" for j in range(NMOD)] + ["",
+     "/-! The certificate. `tools/gen_cert.py` makes this file. This file puts the kernel checks together. -/", "", "public section", "", "namespace RC", ""] + asm
 for r in range(0, 8):
     A.append(f"theorem cert_r{r} : ∀ q, q ≤ 15 → ∀ key ∈ allOrds {r}, EG q key := by\n  intro q hq\n  interval_cases q")
     for q in range(0, 16):
         A.append(f"  · exact {cert_rq[(r, q)]}" if (r, q) in cert_rq else f"  · exact eg_trivial tab0_{r}_{q}")
     A.append("")
 A.append("theorem cert : Cert := by\n  intro r hr\n  interval_cases r\n" + "\n".join(f"  · exact cert_r{r}" for r in range(8)) + "\n")
-A.append("end RC\n")
+A.append("end RC\n\nend\n")
 open('Cert/Assemble.lean', 'w').write("\n".join(A))
 print('kernel theorems', len(kern), 'groups', gid[0], 'module costs', sorted(m_[0] for m_ in mods)[::8], 'max single', kern[0][0])

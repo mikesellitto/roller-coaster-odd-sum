@@ -10,5 +10,7 @@
 'RC.t_le_17' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RC.t_pi0' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RC.pi0_isRollerCoaster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.t_max_17_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.rc17_even_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RC.oddSumConjectureOdd_false' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RC.oddSumConjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,4 +1,8 @@
-import KCheck.Search
+module
+
+public import KCheck.Search
+
+@[expose] public section
 
 /-!
 This program makes the data for the files in `Cert/`. It runs the search as native code.
@@ -98,3 +102,5 @@ def main (args : List String) : IO UInt32 := do
           i := i + 1
   IO.println s!"MAIN {lookup [] 17}"
   return 0
+
+end

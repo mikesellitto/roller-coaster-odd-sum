@@ -180,6 +180,30 @@ The Lean proof does not use these lists. The Lean proof shows only two facts. Th
 - We do not prove or disprove the even case of the conjecture. We checked the even case only for the lengths in the section above.
 - We do not prove or disprove the counting conjecture $|RC(2k+1)|=2^j$, $j\le k+1$. The values in the table agree with it.
 
+## The theorems in the Challenge file
+
+The file `lean/Challenge.lean` states the results with only Mathlib. The program Comparator compares these statements with the proof.
+
+- `RC.t_le_17`: each permutation of length 17 has $t\le 798783$.
+- `RC.t_max_17_attained`: a permutation of length 17 has $t=798783$. Thus $t_{\max}(17)=798783$.
+- `RC.rc17_even_pair`: a Roller Coaster permutation of length 17 has an even sum $\pi_4+\pi_{14}$.
+- `RC.oddSumConjectureOdd_false`: the odd case of the Odd Sum conjecture is false.
+- `RC.oddSumConjecture_false`: the Odd Sum conjecture is false. The Lean statement of the conjecture is the odd case and the even case together.
+
+The Lean statement of the conjecture has no condition $n\ge 3$. For $n<3$ the conjecture is true, thus this has no effect.
+
+## Authors and production
+
+The author and the responsible maintainer is Mike Sellitto.
+
+An AI agent wrote the search, the Lean proofs, the programs that make the certificate files, and this text. The agent is Claude (model `claude-fable-5-2`) in Claude Code. The author gave the goal and the requirements. The author made the decisions on publication.
+
+The author did not check the mathematics or the Lean proofs line by line. Separate AI reviewer agents examined the work. No person with expert knowledge reviewed the work. The evidence for the result is the Lean kernel check and the checks in this file.
+
+## Licence
+
+The licence of this repository is the MIT licence. The file `LICENSE` contains the text.
+
 ## Prior work
 
 We searched on 28 November 2026. We searched these sources:

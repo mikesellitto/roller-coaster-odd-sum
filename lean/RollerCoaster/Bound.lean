@@ -1,4 +1,8 @@
-import Cert.Assemble
+module
+
+public import Cert.Assemble
+
+@[expose] public section
 
 /-!
 # The bound `W f 0 0 17 ≤ 667865`
@@ -14,3 +18,5 @@ theorem W_le_17 (f : ℕ → ℤ) (hinj : InjOnN f 17) : W f 0 0 17 ≤ 667865 :
   W_le_17_of_cert cert main_lookup f hinj
 
 end RC
+
+end

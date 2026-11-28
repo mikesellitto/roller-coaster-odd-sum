@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "The Odd Sum conjecture for Roller Coaster permutations is false at n = 17"
+  description: >-
+    Ahmed and Snevily (2013) defined a statistic t on permutations. For a permutation pi,
+    t(pi) is the sum, over all subsequences of pi of length at least 3, of the number of
+    maximal increasing runs plus the number of maximal decreasing runs. A Roller Coaster
+    permutation of length n is a permutation with the maximum value of t. The Odd Sum
+    conjecture says: if n = 2k+1 and pi is a Roller Coaster permutation, then
+    pi_j + pi_{n-j+1} is odd for 1 <= j <= k, and if n = 2k, then pi_j + pi_{n-j+1} = 2k+1.
+    This formalization proves in Lean 4 that each permutation of length 17 has t <= 798783,
+    that the permutation (8,14,3,15,6,10,2,17,7,12,1,16,5,11,4,13,9) has t = 798783, and that
+    its sum pi_4 + pi_14 = 26 is even. Thus the odd case of the conjecture is false at n = 17.
+    The proof of the bound is a branch-and-bound search with a table of bounds for smaller
+    instances. The proof contains a soundness proof for the search and 2681 statements that
+    the Lean kernel checks by calculation. The proof does not use native_decide. The
+    formalization does not prove or disprove the even case of the conjecture. It does not
+    prove that n = 17 is the first odd length that violates the conjecture.
+  authors: ["Mike Sellitto"]
+  responsible_maintainers: ["Mike Sellitto"]
+  license: "MIT"
+sources:
+  - title: "The Odd Sum conjecture for Roller Coaster permutations is false at n = 17"
+    id: "https://isitsolved.com/journal/8094c452d4be"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      The first statement that the conjecture is false, as far as we know. We searched the
+      Open Problem Garden entry, the papers below, OEIS, GitHub and the web on 28 November
+      2026. We found no earlier statement.
+  - title: "Some properties of Roller Coaster permutations"
+    authors: ["Tanbir Ahmed", "Hunter Snevily"]
+    id: "https://tanbir.github.io/files/preprints/ahmed_snevily_roller_coaster_permutations.pdf"
+    type: "paper"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The source of the definitions and of the conjecture (Conjecture 2.4 of the preprint).
+      Journal version: Bulletin of the ICA 68 (2013). We read the preprint only.
+  - title: "Roller Coaster permutations (Open Problem Garden)"
+    id: "https://www.openproblemgarden.org/op/roller_coaster_permutations"
+    type: "web discussion"
+    relationship: "background"
+    note: "The statement of the conjecture, posted by T. Ahmed."
+  - title: "Two Problems in Combinatorics: Roller Coaster Permutations and the Erdos-Sos Conjecture (thesis, UFRJ, 2022)"
+    authors: ["Bruno L. Netto"]
+    id: "https://pesc.coppe.ufrj.br/uploadfile/publicacao/3043.pdf"
+    type: "other"
+    relationship: "other"
+    author_endorsement: "not-contacted"
+    note: >-
+      The thesis contains the permutation of this formalization and gives 798783 as the
+      maximum of t for n = 17, from an integer program with the solver Gurobi. The thesis
+      does not mention the Odd Sum conjecture. This formalization proves the maximum in Lean
+      and does not use the solver result.
+  - title: "New Bounds on Roller Coaster Permutations (2021)"
+    authors: ["Fabio Botler", "Bruno L. Netto"]
+    id: "https://sol.sbc.org.br/index.php/etc/article/view/16378"
+    type: "paper"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The paper contains the same permutation and gives 798783 as a lower bound. Theorem 1 of
+      the paper is the formula for t that the Lean proof uses. The paper does not mention the
+      Odd Sum conjecture.
+  - title: "A Note on the Structure of Roller Coaster Permutations"
+    authors: ["William Adamczak"]
+    id: "arXiv:1605.02415"
+    type: "paper"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "The note says that a proof of the Odd Sum conjecture is a goal. It contains no proof of the conjecture."
+related_formalizations: []
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05A05", "68V20"]
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+  - declaration: "RC.t_le_17"
+    sorry_count: 0
+    axioms: ["propext", "Classical.choice", "Quot.sound"]
+    comparator_config: "comparator.json"
+  - declaration: "RC.t_max_17_attained"
+    sorry_count: 0
+    axioms: ["propext", "Classical.choice", "Quot.sound"]
+    comparator_config: "comparator.json"
+  - declaration: "RC.rc17_even_pair"
+    sorry_count: 0
+    axioms: ["propext", "Classical.choice", "Quot.sound"]
+    comparator_config: "comparator.json"
+  - declaration: "RC.oddSumConjectureOdd_false"
+    sorry_count: 0
+    axioms: ["propext", "Classical.choice", "Quot.sound"]
+    comparator_config: "comparator.json"
+  - declaration: "RC.oddSumConjecture_false"
+    sorry_count: 0
+    axioms: ["propext", "Classical.choice", "Quot.sound"]
+    comparator_config: "comparator.json"
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-fable-5-2"]
+      framework: "claude-code"
+      tool_setup: >-
+        An AI agent (Claude, model claude-fable-5-2, in Claude Code) wrote the search, the
+        Lean proofs, the programs that make the certificate files, and the text. The human
+        author gave the goal and the requirements and made the decisions on publication.
+  notes: >-
+    The human author did not check the mathematics or the Lean proofs line by line. The
+    evidence for the result is the Lean kernel check and the checks in the README.
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Separate AI reviewer agents examined the statement against the sources, the definitions,
+    the soundness proof and the certificate. They ran their own programs for the value of t,
+    for the lists of Roller Coaster permutations and for the maximum at n = 17. No person
+    with expert knowledge reviewed the work. isitsolved.com built an earlier version of the
+    proof from source (receipt 88f6c6f72114).

@@ -1,7 +1,11 @@
+module
+
 /-! The table of bounds. `tools/gen7.c` and `tools/gen_tab.py` make this file.
 `tab r q` is one number. The entry for a key is the 20-bit field at the position
 `20 * lehmer key`. A field holds the bound plus 1. A field that is 0 means that the table has no entry.
 The proof does not trust this table. The files in `Cert/` check each entry again. -/
+
+@[expose] public section
 
 namespace RC
 
@@ -76,3 +80,5 @@ def tabQ7 (q : Nat) : Nat := (if q < 3 then (if q < 2 then (if q = 1 then tab_7_
 def tab (r q : Nat) : Nat := (if r < 4 then (if r < 2 then (if r = 1 then tabQ1 q else 0) else (if r < 3 then (if r = 2 then tabQ2 q else 0) else (if r = 3 then tabQ3 q else 0))) else (if r < 6 then (if r < 5 then (if r = 4 then tabQ4 q else 0) else (if r = 5 then tabQ5 q else 0)) else (if r < 7 then (if r = 6 then tabQ6 q else 0) else (if r = 7 then tabQ7 q else 0))))
 
 end RC
+
+end

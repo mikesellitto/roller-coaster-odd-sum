@@ -19,10 +19,10 @@ for line in open(sys.argv[1]):
     sh = 20 * lehmer(key); t = tabs.get((r, q), 0)
     assert (t >> sh) & (2 ** 20 - 1) == 0
     tabs[(r, q)] = t | ((v + 1) << sh)
-out = ["/-! The table of bounds. `tools/gen7.c` and `tools/gen_tab.py` make this file.",
+out = ["module", "", "/-! The table of bounds. `tools/gen7.c` and `tools/gen_tab.py` make this file.",
        "`tab r q` is one number. The entry for a key is the 20-bit field at the position",
        "`20 * lehmer key`. A field holds the bound plus 1. A field that is 0 means that the table has no entry.",
-       "The proof does not trust this table. The files in `Cert/` check each entry again. -/", "", "namespace RC", ""]
+       "The proof does not trust this table. The files in `Cert/` check each entry again. -/", "", "@[expose] public section", "", "namespace RC", ""]
 for (r, q), t in sorted(tabs.items()):
     out.append(f"def tab_{r}_{q} : Nat := {t}")
 out.append("")
@@ -38,5 +38,5 @@ for r in rs:
 out.append("")
 out.append("/-- The packed table for keys of length `r` and `q` more positions. -/")
 out.append(f"def tab (r q : Nat) : Nat := {tree([(r, f'tabQ{r} q') for r in rs], 'r')}")
-out.append("\nend RC\n")
+out.append("\nend RC\n\nend\n")
 print("\n".join(out), end="")

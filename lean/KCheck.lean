@@ -1,1 +1,3 @@
-import KCheck.Search
+module
+
+public import KCheck.Search

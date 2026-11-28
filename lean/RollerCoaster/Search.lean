@@ -1,5 +1,9 @@
-import RollerCoaster.Defs
-import KCheck.Search
+module
+
+public import RollerCoaster.Defs
+public import KCheck.Search
+
+@[expose] public section
 
 /-!
 # Lemmas for the search
@@ -303,3 +307,5 @@ theorem W_empty (f : ℕ → ℤ) {m N : ℕ} (h : N ≤ m) : W f 0 m N = 0 := b
   simp
 
 end RC
+
+end

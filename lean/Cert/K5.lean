@@ -1,16 +1,20 @@
-import Cert.Ords
-import Cert.Data0
-import Cert.Data1
-import Cert.Data2
-import Cert.Data3
-import Cert.Data4
-import Cert.Data5
-import Cert.Data6
-import Cert.Data7
+module
+
+public import Cert.Ords
+public import Cert.Data0
+public import Cert.Data1
+public import Cert.Data2
+public import Cert.Data3
+public import Cert.Data4
+public import Cert.Data5
+public import Cert.Data6
+public import Cert.Data7
 
 set_option Elab.async false
 
 /-! Kernel checks. `tools/gen_cert.py` makes this file. The cost is 7592 nodes. -/
+
+public section
 
 namespace RC
 
@@ -63,3 +67,5 @@ set_option maxRecDepth 1000000 in
 theorem E154 : expand 17 2 12 [(10, 1023), (6, 63), (2, 3), (4, 11), (8, 171), (0, 0), (5, 10), (1, 0), (9, 136), (3, 0), (7, 0), (11, 0)] 263673 = some (G278 ++ (G279 ++ [])) := by decide +kernel
 
 end RC
+
+end

@@ -1,4 +1,8 @@
-import RollerCoaster.Defs
+module
+
+public import RollerCoaster.Defs
+
+@[expose] public section
 
 /-!
 # `tDef` is a weighted count of turning triples
@@ -207,3 +211,4 @@ theorem tDef_eq (l : List ℤ) :
 
 end RC
 
+end

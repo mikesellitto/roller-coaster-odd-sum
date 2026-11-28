@@ -1,6 +1,10 @@
-import KCheck.Search
+module
+
+public import KCheck.Search
 
 /-! Nodes of the search tree. `tools/gen_cert.py` makes this file. -/
+
+@[expose] public section
 
 namespace RC
 
@@ -1522,3 +1526,5 @@ def G1050 : List Node := [
   (10, [(7, 127), (3, 7), (1, 1), (9, 373), (5, 21), (0, 0), (6, 20), (2, 0), (8, 16), (4, 0)], 3190)]
 
 end RC
+
+end

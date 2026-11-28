@@ -1,166 +1,170 @@
-import RollerCoaster.KSound
-import Cert.K0
-import Cert.K1
-import Cert.K2
-import Cert.K3
-import Cert.K4
-import Cert.K5
-import Cert.K6
-import Cert.K7
-import Cert.K8
-import Cert.K9
-import Cert.K10
-import Cert.K11
-import Cert.K12
-import Cert.K13
-import Cert.K14
-import Cert.K15
-import Cert.K16
-import Cert.K17
-import Cert.K18
-import Cert.K19
-import Cert.K20
-import Cert.K21
-import Cert.K22
-import Cert.K23
-import Cert.K24
-import Cert.K25
-import Cert.K26
-import Cert.K27
-import Cert.K28
-import Cert.K29
-import Cert.K30
-import Cert.K31
-import Cert.K32
-import Cert.K33
-import Cert.K34
-import Cert.K35
-import Cert.K36
-import Cert.K37
-import Cert.K38
-import Cert.K39
-import Cert.K40
-import Cert.K41
-import Cert.K42
-import Cert.K43
-import Cert.K44
-import Cert.K45
-import Cert.K46
-import Cert.K47
-import Cert.K48
-import Cert.K49
-import Cert.K50
-import Cert.K51
-import Cert.K52
-import Cert.K53
-import Cert.K54
-import Cert.K55
-import Cert.K56
-import Cert.K57
-import Cert.K58
-import Cert.K59
-import Cert.K60
-import Cert.K61
-import Cert.K62
-import Cert.K63
-import Cert.K64
-import Cert.K65
-import Cert.K66
-import Cert.K67
-import Cert.K68
-import Cert.K69
-import Cert.K70
-import Cert.K71
-import Cert.K72
-import Cert.K73
-import Cert.K74
-import Cert.K75
-import Cert.K76
-import Cert.K77
-import Cert.K78
-import Cert.K79
-import Cert.K80
-import Cert.K81
-import Cert.K82
-import Cert.K83
-import Cert.K84
-import Cert.K85
-import Cert.K86
-import Cert.K87
-import Cert.K88
-import Cert.K89
-import Cert.K90
-import Cert.K91
-import Cert.K92
-import Cert.K93
-import Cert.K94
-import Cert.K95
-import Cert.K96
-import Cert.K97
-import Cert.K98
-import Cert.K99
-import Cert.K100
-import Cert.K101
-import Cert.K102
-import Cert.K103
-import Cert.K104
-import Cert.K105
-import Cert.K106
-import Cert.K107
-import Cert.K108
-import Cert.K109
-import Cert.K110
-import Cert.K111
-import Cert.K112
-import Cert.K113
-import Cert.K114
-import Cert.K115
-import Cert.K116
-import Cert.K117
-import Cert.K118
-import Cert.K119
-import Cert.K120
-import Cert.K121
-import Cert.K122
-import Cert.K123
-import Cert.K124
-import Cert.K125
-import Cert.K126
-import Cert.K127
-import Cert.K128
-import Cert.K129
-import Cert.K130
-import Cert.K131
-import Cert.K132
-import Cert.K133
-import Cert.K134
-import Cert.K135
-import Cert.K136
-import Cert.K137
-import Cert.K138
-import Cert.K139
-import Cert.K140
-import Cert.K141
-import Cert.K142
-import Cert.K143
-import Cert.K144
-import Cert.K145
-import Cert.K146
-import Cert.K147
-import Cert.K148
-import Cert.K149
-import Cert.K150
-import Cert.K151
-import Cert.K152
-import Cert.K153
-import Cert.K154
-import Cert.K155
-import Cert.K156
-import Cert.K157
-import Cert.K158
-import Cert.K159
+module
+
+public import RollerCoaster.KSound
+public import Cert.K0
+public import Cert.K1
+public import Cert.K2
+public import Cert.K3
+public import Cert.K4
+public import Cert.K5
+public import Cert.K6
+public import Cert.K7
+public import Cert.K8
+public import Cert.K9
+public import Cert.K10
+public import Cert.K11
+public import Cert.K12
+public import Cert.K13
+public import Cert.K14
+public import Cert.K15
+public import Cert.K16
+public import Cert.K17
+public import Cert.K18
+public import Cert.K19
+public import Cert.K20
+public import Cert.K21
+public import Cert.K22
+public import Cert.K23
+public import Cert.K24
+public import Cert.K25
+public import Cert.K26
+public import Cert.K27
+public import Cert.K28
+public import Cert.K29
+public import Cert.K30
+public import Cert.K31
+public import Cert.K32
+public import Cert.K33
+public import Cert.K34
+public import Cert.K35
+public import Cert.K36
+public import Cert.K37
+public import Cert.K38
+public import Cert.K39
+public import Cert.K40
+public import Cert.K41
+public import Cert.K42
+public import Cert.K43
+public import Cert.K44
+public import Cert.K45
+public import Cert.K46
+public import Cert.K47
+public import Cert.K48
+public import Cert.K49
+public import Cert.K50
+public import Cert.K51
+public import Cert.K52
+public import Cert.K53
+public import Cert.K54
+public import Cert.K55
+public import Cert.K56
+public import Cert.K57
+public import Cert.K58
+public import Cert.K59
+public import Cert.K60
+public import Cert.K61
+public import Cert.K62
+public import Cert.K63
+public import Cert.K64
+public import Cert.K65
+public import Cert.K66
+public import Cert.K67
+public import Cert.K68
+public import Cert.K69
+public import Cert.K70
+public import Cert.K71
+public import Cert.K72
+public import Cert.K73
+public import Cert.K74
+public import Cert.K75
+public import Cert.K76
+public import Cert.K77
+public import Cert.K78
+public import Cert.K79
+public import Cert.K80
+public import Cert.K81
+public import Cert.K82
+public import Cert.K83
+public import Cert.K84
+public import Cert.K85
+public import Cert.K86
+public import Cert.K87
+public import Cert.K88
+public import Cert.K89
+public import Cert.K90
+public import Cert.K91
+public import Cert.K92
+public import Cert.K93
+public import Cert.K94
+public import Cert.K95
+public import Cert.K96
+public import Cert.K97
+public import Cert.K98
+public import Cert.K99
+public import Cert.K100
+public import Cert.K101
+public import Cert.K102
+public import Cert.K103
+public import Cert.K104
+public import Cert.K105
+public import Cert.K106
+public import Cert.K107
+public import Cert.K108
+public import Cert.K109
+public import Cert.K110
+public import Cert.K111
+public import Cert.K112
+public import Cert.K113
+public import Cert.K114
+public import Cert.K115
+public import Cert.K116
+public import Cert.K117
+public import Cert.K118
+public import Cert.K119
+public import Cert.K120
+public import Cert.K121
+public import Cert.K122
+public import Cert.K123
+public import Cert.K124
+public import Cert.K125
+public import Cert.K126
+public import Cert.K127
+public import Cert.K128
+public import Cert.K129
+public import Cert.K130
+public import Cert.K131
+public import Cert.K132
+public import Cert.K133
+public import Cert.K134
+public import Cert.K135
+public import Cert.K136
+public import Cert.K137
+public import Cert.K138
+public import Cert.K139
+public import Cert.K140
+public import Cert.K141
+public import Cert.K142
+public import Cert.K143
+public import Cert.K144
+public import Cert.K145
+public import Cert.K146
+public import Cert.K147
+public import Cert.K148
+public import Cert.K149
+public import Cert.K150
+public import Cert.K151
+public import Cert.K152
+public import Cert.K153
+public import Cert.K154
+public import Cert.K155
+public import Cert.K156
+public import Cert.K157
+public import Cert.K158
+public import Cert.K159
 
 /-! The certificate. `tools/gen_cert.py` makes this file. This file puts the kernel checks together. -/
+
+public section
 
 namespace RC
 
@@ -2924,3 +2928,5 @@ theorem cert : Cert := by
   · exact cert_r7
 
 end RC
+
+end

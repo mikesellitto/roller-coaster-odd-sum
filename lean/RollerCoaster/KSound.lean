@@ -1,4 +1,8 @@
-import RollerCoaster.Search
+module
+
+public import RollerCoaster.Search
+
+@[expose] public section
 
 /-!
 # The search in `KCheck/Search.lean` is sound
@@ -752,3 +756,5 @@ theorem eg_trivial {r q : ℕ} (h : tab r q = 0) : ∀ key ∈ allOrds r, EG q k
   simp at hv
 
 end RC
+
+end

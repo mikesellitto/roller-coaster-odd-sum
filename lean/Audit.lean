@@ -1,4 +1,8 @@
-import RollerCoaster.Main
+module
+
+public import RollerCoaster.Main
+
+@[expose] public section
 
 #print axioms RC.tDef_eq
 #print axioms RC.ksearch_sound
@@ -12,5 +16,9 @@ import RollerCoaster.Main
 #print axioms RC.t_le_17
 #print axioms RC.t_pi0
 #print axioms RC.pi0_isRollerCoaster
+#print axioms RC.t_max_17_attained
+#print axioms RC.rc17_even_pair
 #print axioms RC.oddSumConjectureOdd_false
 #print axioms RC.oddSumConjecture_false
+
+end

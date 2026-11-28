@@ -1,4 +1,8 @@
-import RollerCoaster.Search
+module
+
+public import RollerCoaster.Search
+
+@[expose] public section
 
 /-!
 # The weight of one sequence of natural numbers
@@ -56,3 +60,5 @@ theorem Wn_pi0 : Wn pi0Fun 17 = 667865 := by
   decide +kernel
 
 end RC
+
+end
