@@ -72,7 +72,7 @@ Build the proof with this command:
 cd lean && lake exe cache get && lake build && lake env lean Audit.lean
 ```
 
-The build of the folder `Cert/` uses approximately 70 minutes of processor time. The build runs the 160 files of this folder in parallel. One file uses approximately 1.3 GB of memory.
+The build of the folder `Cert/` uses approximately 70 minutes of processor time. The build runs the 160 files of this folder in parallel. One job uses approximately 1.3 GB of memory. The build starts one job for each processor core. To use fewer jobs, set the variable `LEAN_NUM_THREADS`. For example, `LEAN_NUM_THREADS=6 lake build` uses 6 jobs. With 6 jobs, the full build took 19 minutes on our computer.
 
 The search uses the complement symmetry. If we replace each value $a$ by $-a$, then $W$ does not change. Thus the search examines only the sequences with $\pi_1<\pi_2$.
 
