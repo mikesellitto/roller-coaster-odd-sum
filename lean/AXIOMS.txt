@@ -1,15 +1,10 @@
 'RC.tDef_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RC.search_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RC.W_le_17' depends on axioms: [propext, Classical.choice, Quot.sound, RC.checkAll_true._native.native_decide.ax_1_1]
-'RC.t_le_17' depends on axioms: [propext, Classical.choice, Quot.sound, RC.checkAll_true._native.native_decide.ax_1_1]
-'RC.t_pi0' depends on axioms: [propext, Classical.choice, Quot.sound, RC.t_pi0._native.native_decide.ax_1_1]
-'RC.pi0_isRollerCoaster' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- RC.checkAll_true._native.native_decide.ax_1_1,
- RC.t_pi0._native.native_decide.ax_1_1]
-'RC.oddSumConjecture_false' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- RC.checkAll_true._native.native_decide.ax_1_1,
- RC.t_pi0._native.native_decide.ax_1_1]
+'RC.ksearch_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.expand_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.W_le_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.t_le_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.t_pi0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.pi0_isRollerCoaster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.oddSumConjectureOdd_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.oddSumConjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]

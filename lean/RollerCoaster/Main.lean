@@ -1,5 +1,6 @@
 import RollerCoaster.Bound
 import RollerCoaster.Formula
+import RollerCoaster.Value
 
 /-!
 # The Odd Sum conjecture for Roller Coaster permutations is false at n = 17
@@ -84,7 +85,18 @@ theorem seqOf_pi0 :
 theorem t_pi0 : t pi0 = 798783 := by
   unfold t
   rw [seqOf_pi0]
-  native_decide
+  have h := tDef_eq ([8, 14, 3, 15, 6, 10, 2, 17, 7, 12, 1, 16, 5, 11, 4, 13, 9] : List ℤ)
+  have hW : W (fun i => ([8, 14, 3, 15, 6, 10, 2, 17, 7, 12, 1, 16, 5, 11, 4, 13, 9] :
+      List ℤ).getD i 0) 0 0 17 = 667865 := by
+    rw [← Wn_pi0, ← W_eq_Wn]
+    apply W_congr
+    intro i hi
+    interval_cases i <;> rfl
+  have h3 : Nat.choose 17 2 = 136 := by decide
+  have hlen : ([8, 14, 3, 15, 6, 10, 2, 17, 7, 12, 1, 16, 5, 11, 4, 13, 9] : List ℤ).length = 17 :=
+    rfl
+  rw [hlen, hW, h3] at h
+  omega
 
 /-- `pi0` is a Roller Coaster permutation, because `t_max(17) = 798783`. -/
 theorem pi0_isRollerCoaster : IsRollerCoaster pi0 := by

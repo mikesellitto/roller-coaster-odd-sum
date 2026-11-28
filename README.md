@@ -34,11 +34,13 @@ Ahmed and Snevily give $798471$ as a lower bound for $t_{\max}(17)$. The maximum
 We give two new results:
 
 - The permutation violates the Odd Sum conjecture.
-- A Lean proof shows that $t_{\max}(17)=798783$.
+- A Lean proof shows that $t_{\max}(17)=798783$. The Lean kernel checks this proof.
 
 ## Lean proof
 
-The folder `lean/` contains a Lean 4 proof of the result in the section above. The proof uses Mathlib. The file `lean/RollerCoaster/Main.lean` contains the final theorems:
+The folder `lean/` contains a Lean 4 proof of the result in the section above. The proof uses Mathlib. The Lean kernel checks each step of the proof. The proof does not use `native_decide`.
+
+The file `lean/RollerCoaster/Main.lean` contains the final theorems:
 
 ```lean
 theorem t_le_17 (π : Equiv.Perm (Fin 17)) : t π ≤ 798783
@@ -50,36 +52,40 @@ theorem oddSumConjecture_false : ¬ OddSumConjecture
 
 `OddSumConjecture` is the odd case and the even case together. The proof shows that the odd case is false.
 
+Each of these theorems uses only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The file `lean/AXIOMS.txt` contains the output of the axiom check.
+
 The files have these functions:
 
-- `Defs.lean` defines `tDef`. This is the statistic $t$. The Lean definition follows the definition above.
-- `Formula.lean` proves that `tDef` is equal to a weighted count of triples. This proof uses no computation.
-- `RCCheck/Check.lean` contains a branch-and-bound search. The search is plain Lean code. The search puts the positions in order from left to right. The search closes a node with a bound from smaller instances of the same problem.
-- `Search.lean` proves that the search is sound. If the search gives `true`, then the bound is correct for every sequence.
-- `RCCheck/Table.lean` contains a table of 5012 entries. Each entry is a bound. 5011 entries are for smaller instances. One entry is for the full problem. The proof does not trust the table. The search checks each entry again. This check is the `native_decide` computation `checkAll_true`. The check of an entry uses only smaller entries.
-- `Bound.lean` runs the search on the table. The result is `W f 0 0 17 ≤ 667865`. This is the same as $t\le 798783$.
+- `RollerCoaster/Defs.lean` defines `tDef`. This is the statistic $t$. The Lean definition follows the definition above.
+- `RollerCoaster/Formula.lean` proves that `tDef` is equal to a weighted count of triples. The name of this count is `W`.
+- `KCheck/Search.lean` contains a branch-and-bound search. The search is plain Lean code. The search puts the positions in order from left to right. The search closes a node with a bound from smaller instances of the same problem.
+- `KCheck/Tab.lean` contains a table of 21240 entries. Each entry is a bound for a smaller instance. One entry is the bound for the full problem. The proof does not trust the table.
+- `RollerCoaster/KSound.lean` proves that the search is sound. If the search gives `true`, then the bound is correct for every sequence.
+- `Cert/` contains 2681 statements about the search. The Lean kernel checks each statement by calculation (`decide +kernel`). Together, the statements check each entry of the table again. The check of an entry uses only smaller entries. The search opens approximately 1.2 million nodes in total.
+- `Cert/Assemble.lean` puts the statements together.
+- `RollerCoaster/Bound.lean` gives the result `W f 0 0 17 ≤ 667865`. This is the same as $t\le 798783$.
+- `RollerCoaster/Value.lean` calculates the weight of the counterexample in the kernel.
 
-Build the proof with this command. The build of `Bound.lean` uses approximately 7 GB of memory.
+Build the proof with this command:
 
 ```bash
 cd lean && lake exe cache get && lake build && lake env lean Audit.lean
 ```
 
-The file `lean/AXIOMS.txt` contains the full list of axioms. The list has two parts:
+The build of the folder `Cert/` uses approximately 70 minutes of processor time. The build runs the 160 files of this folder in parallel. One file uses approximately 1.3 GB of memory.
 
-- The standard axioms `propext`, `Classical.choice` and `Quot.sound`.
-- One `native_decide` axiom for each of two computations.
-
-The two computations are:
-
-- The check of the table (`checkAll_true`). The search opens approximately 9.5 million nodes. The computation takes approximately 16 minutes.
-- The value of $t$ for the counterexample (`t_pi0`).
-
-Thus the proof trusts the Lean compiler, the C compiler and the Lean runtime for these two computations. The Lean kernel checks all other steps.
+The search uses the complement symmetry. If we replace each value $a$ by $-a$, then $W$ does not change. Thus the search examines only the sequences with $\pi_1<\pi_2$.
 
 `tDef` counts two equal adjacent entries as a decrease. A permutation has no equal entries. Thus this rule has no effect on the result.
 
-The file `lean/tools/gen_table.c` contains the first version of the search, in C. The C search also gives 798783. The command is `./gen_table 17 6 12`.
+These programs make the table and the files in `Cert/`:
+
+- `lean/tools/gen7.c` is the search in C. It makes the table. The C search also gives 798783. The command is `./gen7 17 7 12 12`.
+- `lean/tools/gen_tab.py` writes `KCheck/Tab.lean`.
+- `lean/KGen.lean` runs the Lean search as native code. It divides the search into parts for the kernel.
+- `lean/tools/gen_cert.py` writes the files in `Cert/`.
+
+The proof does not trust these programs. The kernel checks their output.
 
 ## Why 798783 is the maximum
 
@@ -165,14 +171,12 @@ The Lean proof does not use these lists. The Lean proof shows only two facts. Th
 
 ## Not verified
 
-- The Lean proof uses `native_decide` two times. Thus the proof trusts the Lean compiler, the C compiler and the Lean runtime. The Lean kernel does not check these two computations.
 - The full lists of $RC(n)$ for $n\ge 13$ come from a solver. The full lists for $n\le 12$ come from a C program. No proof assistant checked these lists.
 - We did not run Gurobi. We give the Gurobi result from the thesis of Netto.
-- The folder has no log for the Lean build time, the Lean memory use, the number of nodes, the kernel test or the isitsolved verdict.
+- The folder has no log for the Lean build time, the Lean memory use or the number of nodes.
 - We read the preprint of Ahmed and Snevily on the site of Ahmed. We did not read the journal version (Bull. ICA 68, 2013).
 - The preprint says that a sequence of contiguous numbers has at least two numbers. We read such a sequence as a run. A run is maximal. Botler and Netto use the same definition. With this definition, our lists of $RC(n)$ for $n=3,\dots,13$ are equal to the lists in the preprint. The Lean definition `tDef` uses this definition.
 - Example 1.2 of Adamczak (arXiv:1605.02415) gives $t(1324)=8$. Ahmed and Snevily give $t(1324)=9$. Our definition gives $9$. Thus the example of Adamczak has an error.
-- The isitsolved Lean check does not accept `native_decide`. Its verdict for this proof is `NATIVE_DECIDE`. A kernel-only run of the search is not practical at this time. A test of one small table entry took 142 seconds in the kernel. A larger test used all the memory.
 - We do not prove or disprove the even case of the conjecture. We checked the even case only for the lengths in the section above.
 - We do not prove or disprove the counting conjecture $|RC(2k+1)|=2^j$, $j\le k+1$. The values in the table agree with it.
 

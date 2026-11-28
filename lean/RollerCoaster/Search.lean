@@ -1,23 +1,11 @@
 import RollerCoaster.Defs
-import RCCheck.Check
+import KCheck.Search
 
 /-!
-# The branch-and-bound search gives a correct upper bound on `W`
+# Lemmas for the search
 
-The search puts the positions `0, 1, 2, …` in order from left to right. A node of the search
-is a list `ord`. The list contains the positions of the prefix, sorted by value (`IsOrd`).
-The search puts the next position into one slot of `ord`.
-
-`search` gives `true` only if the bound is correct (`search_sound`). The bound says that the
-remaining weight is at most `budget` for every sequence with a prefix in the order `ord`.
-
-The search closes a node in one of two conditions:
-
-* No position remains.
-* The sum of two bounds is at most `budget`. The first bound is a table entry for the last
-  `r` positions of the prefix. A table entry is a smaller instance of the same problem
-  (`Valid`). The second bound is for the triples with a first position before these `r`
-  positions.
+This file contains the definitions `InjOnN`, `IsOrd` and `Valid`. It contains lemmas on sorted
+lists of positions and on the weight `W`. `RollerCoaster/KSound.lean` uses these lemmas.
 -/
 
 namespace RC
@@ -89,70 +77,12 @@ theorem ordLt {f : ℕ → ℤ} {m : ℕ} {ord : List ℕ} (h : IsOrd f m ord) {
       subst h4; exact lt_irrefl _ hlt
   · exact key i j hi' hj'
 
-theorem ranks_getD (ord : List ℕ) (i : ℕ) (hi : i < ord.length) :
-    (ranks ord).getD i 0 = ord.idxOf i := by
-  simp [ranks, Array.getD, hi]
-
-/-! ## Slots -/
-
-theorem slotVal_cons_succ (D U : ℕ → ℕ) (j : ℕ) (t : List ℕ) (s : ℕ) :
-    slotVal D U (j :: t) (s + 1) = D j + slotVal D U t s := by
-  simp [slotVal, add_assoc]
-
-theorem slotVal_zero (D U : ℕ → ℕ) (l : List ℕ) : slotVal D U l 0 = (l.map U).sum := by
-  simp [slotVal]
-
 theorem not_lt_of_sorted_tail {f : ℕ → ℤ} {v : ℤ} {j : ℕ} {t : List ℕ}
     (h : (j :: t).Pairwise (fun x y => f x < f y)) (hv : ¬ f j < v) :
     ∀ y ∈ t, ¬ f y < v := by
   intro y hy hyv
   have := (List.pairwise_cons.1 h).1 y hy
   exact hv (lt_trans this hyv)
-
-theorem slot_eq (f : ℕ → ℤ) (v : ℤ) (D U : ℕ → ℕ) :
-    ∀ l : List ℕ, l.Pairwise (fun x y => f x < f y) →
-      (l.map (fun j => if f j < v then D j else U j)).sum
-        = slotVal D U l (l.countP (fun j => decide (f j < v)))
-  | [], _ => by simp [slotVal]
-  | j :: t, h => by
-    by_cases hv : f j < v
-    · have ih := slot_eq f v D U t (List.pairwise_cons.1 h).2
-      rw [List.countP_cons_of_pos (by simpa using hv), slotVal_cons_succ, ← ih]
-      simp [hv]
-    · have ht := not_lt_of_sorted_tail h hv
-      have hc : (j :: t).countP (fun j => decide (f j < v)) = 0 := by
-        rw [List.countP_eq_zero]
-        intro y hy
-        rcases List.mem_cons.1 hy with rfl | hy
-        · simpa using hv
-        · simpa using ht y hy
-      rw [hc, slotVal_zero]
-      have hmap : t.map (fun j => if f j < v then D j else U j) = t.map U := by
-        apply List.map_congr_left
-        intro y hy
-        simp [ht y hy]
-      simp [hv, hmap]
-
-theorem slot_le (f : ℕ → ℤ) (v : ℤ) (D U : ℕ → ℕ) :
-    ∀ l : List ℕ, l.Pairwise (fun x y => f x < f y) →
-      (l.map (fun j => if f j < v then D j else U j)).sum ≤ maxSlot D U l
-  | [], _ => by simp [maxSlot]
-  | j :: t, h => by
-    by_cases hv : f j < v
-    · have ih := slot_le f v D U t (List.pairwise_cons.1 h).2
-      have : ((j :: t).map (fun j => if f j < v then D j else U j)).sum
-          = D j + (t.map (fun j => if f j < v then D j else U j)).sum := by simp [hv]
-      rw [this, maxSlot]
-      exact le_trans (Nat.add_le_add_left ih _) (le_max_right _ _)
-    · have ht := not_lt_of_sorted_tail h hv
-      have hmap : t.map (fun j => if f j < v then D j else U j) = t.map U := by
-        apply List.map_congr_left
-        intro y hy
-        simp [ht y hy]
-      have : ((j :: t).map (fun j => if f j < v then D j else U j)).sum
-          = U j + (t.map U).sum := by simp [hv, hmap]
-      rw [this, maxSlot]
-      exact le_max_left _ _
 
 theorem mem_insertAt {l : List ℕ} {s x y : ℕ} : y ∈ insertAt l s x ↔ y = x ∨ y ∈ l := by
   unfold insertAt
@@ -233,37 +163,6 @@ theorem W_eq (f : ℕ → ℤ) (a m N : ℕ) :
 /-- The weight of the triples `i < j < m`, `i < a`, with a last entry of value `v`. -/
 def T (f : ℕ → ℤ) (a m : ℕ) (v : ℤ) : ℕ :=
   ∑ j ∈ range m, ∑ i ∈ range j, if i < a then 2 ^ i * X (f i) (f j) v else 0
-
-theorem T_eq {f : ℕ → ℤ} {m : ℕ} {ord : List ℕ} (h : IsOrd f m ord) (rk : ℕ → ℕ)
-    (hrk : ∀ i, i < m → rk i = ord.idxOf i) (a : ℕ) (v : ℤ) :
-    T f a m v = (ord.map (fun j => if f j < v then Dc rk a j else Uc rk a j)).sum := by
-  unfold T
-  rw [sum_range_eq_ord h]
-  congr 1
-  apply List.map_congr_left
-  intro j hj
-  have hjm := (ord_mem h).1 hj
-  have hsum : ∀ (G : ℕ → ℕ),
-      (∀ i, i < j → (if i < a then 2 ^ i * X (f i) (f j) v else 0) = G i) →
-      ∑ i ∈ range j, (if i < a then 2 ^ i * X (f i) (f j) v else 0) = sumTo j G := by
-    intro G hG
-    rw [sumTo_eq]
-    exact Finset.sum_congr rfl (fun i hi => hG i (Finset.mem_range.1 hi))
-  have hiff : ∀ i, i < j → (rk i < rk j ↔ f i < f j) := by
-    intro i hi
-    rw [hrk i (lt_trans hi hjm), hrk j hjm]
-    exact (ordLt h (lt_trans hi hjm) hjm).symm
-  by_cases hv : f j < v
-  · rw [if_pos hv]
-    unfold Dc
-    apply hsum
-    intro i hi
-    by_cases hia : i < a <;> by_cases hij : f i < f j <;> simp [X, hv, hij, hiff i hi, hia, Nat.one_shiftLeft]
-  · rw [if_neg hv]
-    unfold Uc
-    apply hsum
-    intro i hi
-    by_cases hia : i < a <;> by_cases hij : f i < f j <;> simp [X, hv, hij, hiff i hi, hia, Nat.one_shiftLeft]
 
 theorem In_zero_eq_T (f : ℕ → ℤ) (m : ℕ) : In f 0 m = T f m m (f m) := by
   unfold In T
@@ -399,120 +298,8 @@ theorem isOrd_window {f : ℕ → ℤ} {m : ℕ} {ord : List ℕ} (h : IsOrd f m
     rw [filter_map_range] at h2
     simpa using h2
 
-/-! ## Soundness -/
-
-theorem bound_sound (lookup : List ℕ → ℕ → Option ℕ) (N : ℕ)
-    (hT : ∀ key q v, lookup key q = some v → key.length + q < N → Valid key q v)
-    {f : ℕ → ℤ} {ord : List ℕ} (hinj : InjOnN f N) (h : IsOrd f ord.length ord)
-    (hN : ord.length ≤ N) (rk : ℕ → ℕ) (hrk : ∀ i, i < ord.length → rk i = ord.idxOf i)
-    (budget r : ℕ) (hb : boundOK lookup N ord rk budget r = true) :
-    W f 0 ord.length N ≤ budget := by
-  unfold boundOK at hb
-  by_cases hr : r < ord.length
-  · rw [if_pos hr] at hb
-    split at hb
-    · exact absurd hb (by simp)
-    · rename_i v heq
-      have hb' := of_decide_eq_true hb
-      have ham : ord.length - r ≤ ord.length := Nat.sub_le _ _
-      have hko := isOrd_window h ham
-      have hkl := ord_length hko
-      have hvalid := hT _ _ _ heq (by rw [hkl]; omega)
-      have hW := hvalid (fun i => f (ord.length - r + i))
-        (by
-          intro i hi j hj e
-          rw [hkl] at hi hj
-          have := hinj _ (by omega) _ (by omega) e
-          omega)
-        (by rw [hkl]; exact hko)
-      rw [hkl, ← W_shift] at hW
-      have e1 : ord.length - r + (ord.length - (ord.length - r)) = ord.length := by omega
-      have e2 : ord.length - r + (ord.length - (ord.length - r) + (N - ord.length)) = N := by
-        omega
-      rw [e1, e2] at hW
-      refine le_trans ?_ hb'
-      refine le_trans ?_ (Nat.add_le_add_left (Nat.mul_le_mul_left _ hW) _)
-      have hfar : ∑ t ∈ range (N - ord.length), 2 ^ (N - 1 - ord.length - t) *
-            (maxSlot (Dc rk (ord.length - r)) (Uc rk (ord.length - r)) ord
-              + t * (2 ^ (ord.length - r) - 1))
-          = ∑ k ∈ Ico ord.length N, 2 ^ (N - 1 - k) *
-            (maxSlot (Dc rk (ord.length - r)) (Uc rk (ord.length - r)) ord
-              + (k - ord.length) * (2 ^ (ord.length - r) - 1)) := by
-        rw [Finset.sum_Ico_eq_sum_range]
-        apply Finset.sum_congr rfl
-        intro t _
-        rw [Nat.sub_sub, Nat.add_sub_cancel_left]
-      rw [sumTo_eq, hfar, W_eq, W_eq, Finset.mul_sum, ← Finset.sum_add_distrib]
-      · apply Finset.sum_le_sum
-        intro k hk
-        have hmk := (Finset.mem_Ico.1 hk).1
-        have h1 := In_split f ham hmk
-        have h2 : T f (ord.length - r) ord.length (f k)
-            ≤ maxSlot (Dc rk (ord.length - r)) (Uc rk (ord.length - r)) ord := by
-          rw [T_eq h rk hrk]
-          exact slot_le f (f k) _ _ ord h.1
-        calc 2 ^ (N - 1 - k) * In f 0 k
-            ≤ 2 ^ (N - 1 - k) * (maxSlot (Dc rk (ord.length - r)) (Uc rk (ord.length - r)) ord
-                + (k - ord.length) * (2 ^ (ord.length - r) - 1)
-                + 2 ^ (ord.length - r) * In f (ord.length - r) k) :=
-              Nat.mul_le_mul_left _ (le_trans h1 (by omega))
-          _ = _ := by ring
-  · rw [if_neg hr] at hb
-    exact absurd hb (by simp)
-
 theorem W_empty (f : ℕ → ℤ) {m N : ℕ} (h : N ≤ m) : W f 0 m N = 0 := by
   rw [W_eq, Finset.Ico_eq_empty (by omega)]
   simp
-
-theorem closed_sound (lookup : List ℕ → ℕ → Option ℕ) (N R : ℕ)
-    (hT : ∀ key q v, lookup key q = some v → key.length + q < N → Valid key q v)
-    {f : ℕ → ℤ} {ord : List ℕ} (hinj : InjOnN f N) (h : IsOrd f ord.length ord)
-    (budget : ℕ) (hc : closed lookup N R ord budget = true) :
-    W f 0 ord.length N ≤ budget := by
-  by_cases hN : N ≤ ord.length
-  · rw [W_empty f hN]; exact Nat.zero_le _
-  · unfold closed at hc
-    have hd : decide (N ≤ ord.length) = false := by simpa using hN
-    rw [hd, Bool.false_or] at hc
-    obtain ⟨r, _, hr⟩ := List.any_eq_true.1 hc
-    exact bound_sound lookup N hT hinj h (by omega) _ (fun i hi => ranks_getD ord i hi) budget r hr
-
-theorem search_sound (lookup : List ℕ → ℕ → Option ℕ) (N R : ℕ)
-    (hT : ∀ key q v, lookup key q = some v → key.length + q < N → Valid key q v) :
-    ∀ (fuel : ℕ) (ord : List ℕ) (budget : ℕ), search lookup N R fuel ord budget = true →
-      ∀ f : ℕ → ℤ, InjOnN f N → IsOrd f ord.length ord → W f 0 ord.length N ≤ budget
-  | 0, ord, budget, hs, f, hinj, h => closed_sound lookup N R hT hinj h budget hs
-  | fuel + 1, ord, budget, hs, f, hinj, h => by
-    rw [search, Bool.or_eq_true] at hs
-    rcases hs with hs | hs
-    · exact closed_sound lookup N R hT hinj h budget hs
-    · by_cases hN : N ≤ ord.length
-      · rw [W_empty f hN]; exact Nat.zero_le _
-      · have hmN : ord.length < N := by omega
-        unfold children at hs
-        rw [List.all_eq_true] at hs
-        have hs1 := hs (ord.countP (fun j => decide (f j < f ord.length)))
-          (List.mem_range.2 (Nat.lt_succ_of_le List.countP_le_length))
-        rw [Bool.and_eq_true] at hs1
-        obtain ⟨hc, hrec⟩ := hs1
-        have hc := of_decide_eq_true hc
-        have hne : ∀ j, j < ord.length → f j ≠ f ord.length := by
-          intro j hj e
-          have := hinj j (by omega) _ hmN e
-          omega
-        have hord' := isOrd_insert h hne
-        have hlen := ord_length hord'
-        have ih := search_sound lookup N R hT fuel _ _ hrec f hinj (by rw [hlen]; exact hord')
-        rw [hlen] at ih
-        have hval : ((ord.map (Dc (fun i => (ranks ord).getD i 0) ord.length)).take
-              (ord.countP (fun j => decide (f j < f ord.length)))).sum
-            + ((ord.map (Uc (fun i => (ranks ord).getD i 0) ord.length)).drop
-              (ord.countP (fun j => decide (f j < f ord.length)))).sum = In f 0 ord.length := by
-          rw [In_zero_eq_T, T_eq h _ (fun i hi => ranks_getD ord i hi) ord.length (f ord.length),
-            slot_eq f (f ord.length) _ _ ord h.1]
-          simp [slotVal, List.map_take, List.map_drop]
-        rw [hval] at hc ih
-        rw [W_eq, Finset.sum_eq_sum_Ico_succ_bot hmN, ← W_eq]
-        omega
 
 end RC
