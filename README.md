@@ -113,7 +113,7 @@ theorem oddSumOddAt_8_false : ¬ OddSumOddAt 8
 - `OddSumOddAt k` is the odd case of the conjecture for the length $2k+1$. `OddSumEvenAt k` is the even case for the length $2k$.
 - The conjecture is true for each length below 17. Thus 17 is the smallest length for which the conjecture is false.
 
-The file `lean/ChallengeStrict.lean` contains the statements without proofs.
+The file `lean/ChallengeStrict.lean` contains the statements without proofs. It imports only Mathlib. The statement for the lengths below 17 includes the lengths 0, 1 and 2. These lengths have no content. The lengths with content are 3 to 16.
 
 The proof uses a strict search. The strict search has the budget $b$ of the maximum weight. It closes a node only if the bound is below $b$. It collects each full sequence with the weight $b$. The files have these functions:
 
@@ -125,7 +125,7 @@ The proof uses a strict search. The strict search has the budget $b$ of the maxi
 Build this proof with this command:
 
 ```bash
-cd lean && lake build RollerCoaster && lake env lean AuditStrict.lean
+cd lean && lake build RollerCoaster ChallengeStrict && lake env lean AuditStrict.lean
 ```
 
 ## Why 798783 is the maximum

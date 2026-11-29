@@ -340,8 +340,8 @@ theorem rc17_even :
   decide +kernel
 
 /-- Each Roller Coaster permutation of length 17 violates the odd case of the Odd Sum
-conjecture. It has a position `j` with an even sum `π_j + π_{18-j}`. Here the positions start
-at 0. -/
+conjecture. It has a position `j < 8` such that the sum of the values at the positions `j` and `16 - j`
+is even. Here the positions start at 0. -/
 theorem rc17_all_violate (π : Equiv.Perm (Fin 17)) (h : IsRollerCoaster π) :
     ∃ j : Fin 17, (j : ℕ) < 8 ∧ Even (((π j : ℕ) + 1) + ((π (Fin.rev j) : ℕ) + 1)) := by
   obtain ⟨l, hl, hs⟩ := (rc_iff (by norm_num) S17.cert π).1 h

@@ -15,8 +15,9 @@ project:
     The proof of the bound is a branch-and-bound search with a table of bounds for smaller
     instances. The proof contains a soundness proof for the search and 2681 statements that
     the Lean kernel checks by calculation. The proof does not use native_decide. The
-    formalization does not prove or disprove the even case of the conjecture. It does not
-    prove that n = 17 is the first odd length that violates the conjecture.
+    formalization does not prove or disprove the even case of the conjecture. The theorems of this
+    entry do not say that n = 17 is the first odd length that violates the conjecture. The
+    file ChallengeStrict.lean of the same repository states that result.
   authors: ["Mike Sellitto"]
   responsible_maintainers: ["Mike Sellitto"]
   license: "MIT"
