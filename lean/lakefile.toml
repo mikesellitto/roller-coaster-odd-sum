@@ -26,3 +26,10 @@ name = "KCheck"
 [[lean_exe]]
 name = "kgen"
 root = "KGen"
+
+[[lean_lib]]
+name = "CertS"
+globs = ["CertS.+"]
+
+[[lean_lib]]
+name = "ChallengeStrict"

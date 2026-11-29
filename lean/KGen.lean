@@ -1,6 +1,7 @@
 module
 
 public import KCheck.Search
+public import KCheck.Strict
 
 @[expose] public section
 
@@ -8,6 +9,9 @@ public import KCheck.Search
 This program makes the data for the files in `Cert/`. It runs the search as native code.
 It prints the keys, the number of nodes of each table entry and the trees for the large entries.
 `tools/gen_cert.py` reads this output and writes the Lean files.
+
+`kgen strict N B limit` makes the data for the strict search of length `N` with the budget `B`.
+`tools/gen_strict.py` reads this output and writes the files in `CertS/`.
 -/
 
 open RC
@@ -76,7 +80,82 @@ partial def genTree (N limit : Nat) (idRef : IO.Ref Nat) (m : Nat) (st : St) (b 
     IO.println "ENDTREE"
     return id
 
+/-- The number of nodes that `searchS` opens. -/
+partial def cntS (N fuel m : Nat) (st : St) (b : Nat) : Nat :=
+  if closedS N m st b then 1 else
+  if N ≤ m then 1 else
+  match fuel with
+  | 0 => 1
+  | fuel + 1 =>
+    (kidList N m st).foldl
+      (fun acc x => if x.1 ≤ b then acc + cntS N fuel (m + 1) x.2 (b - x.1) else acc) 1
+
+/-- The number of nodes that `expandS` opens. -/
+def topCntS (N : Nat) : Nat → Nat → St → Nat → Nat
+  | 0, _, _, _ => 1
+  | d + 1, m, st, b =>
+    if closedS N m st b then 1 else
+    if N ≤ m then 1 else
+    (kidList N m st).foldl
+      (fun acc x => if x.1 ≤ b then acc + topCntS N d (m + 1) x.2 (b - x.1) else acc) 1
+
+partial def genTreeS (N limit : Nat) (idRef : IO.Ref Nat) (m : Nat) (st : St) (b : Nat) :
+    IO Nat := do
+  let id ← idRef.modifyGet (fun n => (n, n + 1))
+  let mut d := 1
+  for dd in [2, 3, 4, 5, 6, 7, 8] do
+    if topCntS N dd m st b ≤ limit then d := dd
+  match expandS N d m st b with
+  | none => throw (IO.userError "expandS failed")
+  | some L =>
+    let mut lines : Array String := #[]
+    let mut grp : Array Node := #[]
+    let mut cost := 0
+    for x in L do
+      let c := cntS N (N - x.1) x.1 x.2.1 x.2.2
+      if c > limit then
+        if grp.size > 0 then
+          lines := lines.push s!"GROUP {cost} {grp.size}"
+          for y in grp do lines := lines.push (showNode y)
+          grp := #[]; cost := 0
+        let cid ← genTreeS N limit idRef x.1 x.2.1 x.2.2
+        lines := lines.push s!"BIG {cid}"
+        lines := lines.push (showNode x)
+      else
+        if cost + c > limit && grp.size > 0 then
+          lines := lines.push s!"GROUP {cost} {grp.size}"
+          for y in grp do lines := lines.push (showNode y)
+          grp := #[]; cost := 0
+        grp := grp.push x
+        cost := cost + c
+    if grp.size > 0 then
+      lines := lines.push s!"GROUP {cost} {grp.size}"
+      for y in grp do lines := lines.push (showNode y)
+    IO.println s!"TREE {id} {N} {d} {m} {b} {topCntS N d m st b}"
+    IO.println s!"ST {showSt st}"
+    for l in lines do IO.println l
+    IO.println "ENDTREE"
+    return id
+
+/-- The strict search of length `N` with the budget `B`. The search starts at the prefix with
+the order `[0, 1]`. -/
+def mainStrict (N B limit : Nat) : IO UInt32 := do
+  let st := mkSt [0, 1]
+  match searchS N (N - 2) 2 st B with
+  | none => throw (IO.userError "searchS failed")
+  | some L =>
+    IO.println s!"STRICT {N} {B} {cntS N (N - 2) 2 st B}"
+    IO.println s!"LEAVES {L.length}"
+    for o in L do IO.println (showKey o)
+    IO.println s!"SEQS {(rcOf L).length}"
+    for s in rcOf L do IO.println (showKey s)
+    let idRef ← IO.mkRef 0
+    let _ ← genTreeS N limit idRef 2 st B
+    return 0
+
 def main (args : List String) : IO UInt32 := do
+  if args.headD "" == "strict" then
+    return (← mainStrict (args.getD 1 "").toNat! (args.getD 2 "").toNat! ((args.getD 3 "600").toNat!))
   let limit := (args.headD "600").toNat!
   let idRef ← IO.mkRef 0
   for r in [1, 2, 3, 4, 5, 6, 7] do
