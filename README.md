@@ -36,6 +36,11 @@ We give two new results:
 - The permutation violates the Odd Sum conjecture.
 - A Lean proof shows that $t_{\max}(17)=798783$. The Lean kernel checks this proof.
 
+## Registration
+
+- Palomar registered the Lean proof as [PALOMAR-2026-11-29-000002](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-29-000002&version=1). The registered commit is `e99be8519e3d91e15b8003d0abf510cd8f978722`.
+- isitsolved has the paper as [iis:2611.00341](https://isitsolved.com/journal/8094c452d4be). Its Lean check accepted an earlier version of the proof ([receipt 88f6c6f72114](https://isitsolved.com/lean/receipts/88f6c6f72114)).
+
 ## Lean proof
 
 The folder `lean/` contains a Lean 4 proof of the result in the section above. The proof uses Mathlib. The Lean kernel checks each step of the proof. The proof does not use `native_decide`.
