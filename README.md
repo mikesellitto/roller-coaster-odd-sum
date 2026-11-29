@@ -39,6 +39,7 @@ We give two new results:
 ## Registration
 
 - Palomar registered the Lean proof as [PALOMAR-2026-11-29-000002](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-29-000002&version=1). The registered commit is `e99be8519e3d91e15b8003d0abf510cd8f978722`.
+- Palomar registered the Lean proof of the strict form as [PALOMAR-2026-11-29-000101](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-29-000101&version=1). The registered commit is `84a2dd84485ae9398286c3b8f9e9246412915bc8`. The branch `strict` has this proof.
 - isitsolved has the paper as [iis:2611.00341](https://isitsolved.com/journal/8094c452d4be). Its Lean check accepted an earlier version of the proof ([receipt 88f6c6f72114](https://isitsolved.com/lean/receipts/88f6c6f72114)).
 
 ## Lean proof
