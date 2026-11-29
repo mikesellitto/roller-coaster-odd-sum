@@ -92,6 +92,42 @@ These programs make the table and the files in `Cert/`:
 
 The proof does not trust these programs. The kernel checks their output.
 
+## All Roller Coaster permutations of length 17
+
+The branch `strict` contains a second Lean proof. Palomar did not register this proof.
+
+The file `lean/RollerCoaster/StrictMain.lean` contains the final theorems:
+
+```lean
+theorem rc17_classification (π : Equiv.Perm (Fin 17)) :
+    IsRollerCoaster π ↔ seqOf π ∈ rc17List
+theorem rc17_all_violate (π : Equiv.Perm (Fin 17)) (h : IsRollerCoaster π) :
+    ∃ j : Fin 17, (j : ℕ) < 8 ∧ Even (((π j : ℕ) + 1) + ((π (Fin.rev j) : ℕ) + 1))
+theorem oddSum_holds_small :
+    (∀ k : ℕ, k ≤ 7 → OddSumOddAt k) ∧ (∀ k : ℕ, k ≤ 8 → OddSumEvenAt k)
+theorem oddSumOddAt_8_false : ¬ OddSumOddAt 8
+```
+
+- `rc17List` is a list of 128 sequences. $RC(17)$ is equal to this list.
+- Each permutation in $RC(17)$ has an even pair sum. Thus each permutation in $RC(17)$ violates the conjecture.
+- `OddSumOddAt k` is the odd case of the conjecture for the length $2k+1$. `OddSumEvenAt k` is the even case for the length $2k$.
+- The conjecture is true for each length below 17. Thus 17 is the smallest length for which the conjecture is false.
+
+The file `lean/ChallengeStrict.lean` contains the statements without proofs.
+
+The proof uses a strict search. The strict search has the budget $b$ of the maximum weight. It closes a node only if the bound is below $b$. It collects each full sequence with the weight $b$. The files have these functions:
+
+- `KCheck/Strict.lean` contains the strict search. The strict search uses the table of `KCheck/Tab.lean`.
+- `RollerCoaster/StrictSound.lean` proves that the strict search is sound. Each permutation has a weight below $b$, or its sequence is in the result of the search.
+- `CertS/N2/` to `CertS/N17/` contain the statements about the strict search for the lengths 2 to 17. The Lean kernel checks each statement by calculation (`decide +kernel`). The strict search for the length 17 opens 532434 nodes. The strict searches for the lengths 2 to 16 open 154066 nodes together.
+- `lean/tools/gen_strict.py` writes the files in `CertS/`. The command `kgen strict 17 667865 600` makes its input.
+
+Build this proof with this command:
+
+```bash
+cd lean && lake build RollerCoaster && lake env lean AuditStrict.lean
+```
+
 ## Why 798783 is the maximum
 
 A turning point of a sequence is an entry that is a peak or a valley. A subsequence with $r$ runs has $r-1$ turning points. Thus

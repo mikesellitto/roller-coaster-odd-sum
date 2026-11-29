@@ -1,0 +1,15 @@
+{
+  "challenge_module": "ChallengeStrict",
+  "solution_module": "RollerCoaster",
+  "theorem_names": [
+    "RC.rc17_classification",
+    "RC.rc17_all_violate",
+    "RC.oddSum_holds_small",
+    "RC.oddSumOddAt_8_false"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

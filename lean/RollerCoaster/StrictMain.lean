@@ -401,25 +401,25 @@ theorem oddSum_holds_small :
     interval_cases k
     · intro π _ j hj
       omega
-  · exact oddAt_of_cert (k := 1) (by norm_num) S3.cert (by decide +kernel)
-  · exact oddAt_of_cert (k := 2) (by norm_num) S5.cert (by decide +kernel)
-  · exact oddAt_of_cert (k := 3) (by norm_num) S7.cert (by decide +kernel)
-  · exact oddAt_of_cert (k := 4) (by norm_num) S9.cert (by decide +kernel)
-  · exact oddAt_of_cert (k := 5) (by norm_num) S11.cert (by decide +kernel)
-  · exact oddAt_of_cert (k := 6) (by norm_num) S13.cert (by decide +kernel)
-  · exact oddAt_of_cert (k := 7) (by norm_num) S15.cert (by decide +kernel)
+    · exact oddAt_of_cert (k := 1) (by norm_num) S3.cert (by decide +kernel)
+    · exact oddAt_of_cert (k := 2) (by norm_num) S5.cert (by decide +kernel)
+    · exact oddAt_of_cert (k := 3) (by norm_num) S7.cert (by decide +kernel)
+    · exact oddAt_of_cert (k := 4) (by norm_num) S9.cert (by decide +kernel)
+    · exact oddAt_of_cert (k := 5) (by norm_num) S11.cert (by decide +kernel)
+    · exact oddAt_of_cert (k := 6) (by norm_num) S13.cert (by decide +kernel)
+    · exact oddAt_of_cert (k := 7) (by norm_num) S15.cert (by decide +kernel)
   · intro k hk
     interval_cases k
     · intro π _ j
       exact j.elim0
-  · exact evenAt_of_cert (k := 1) (by norm_num) S2.cert (by decide +kernel)
-  · exact evenAt_of_cert (k := 2) (by norm_num) S4.cert (by decide +kernel)
-  · exact evenAt_of_cert (k := 3) (by norm_num) S6.cert (by decide +kernel)
-  · exact evenAt_of_cert (k := 4) (by norm_num) S8.cert (by decide +kernel)
-  · exact evenAt_of_cert (k := 5) (by norm_num) S10.cert (by decide +kernel)
-  · exact evenAt_of_cert (k := 6) (by norm_num) S12.cert (by decide +kernel)
-  · exact evenAt_of_cert (k := 7) (by norm_num) S14.cert (by decide +kernel)
-  · exact evenAt_of_cert (k := 8) (by norm_num) S16.cert (by decide +kernel)
+    · exact evenAt_of_cert (k := 1) (by norm_num) S2.cert (by decide +kernel)
+    · exact evenAt_of_cert (k := 2) (by norm_num) S4.cert (by decide +kernel)
+    · exact evenAt_of_cert (k := 3) (by norm_num) S6.cert (by decide +kernel)
+    · exact evenAt_of_cert (k := 4) (by norm_num) S8.cert (by decide +kernel)
+    · exact evenAt_of_cert (k := 5) (by norm_num) S10.cert (by decide +kernel)
+    · exact evenAt_of_cert (k := 6) (by norm_num) S12.cert (by decide +kernel)
+    · exact evenAt_of_cert (k := 7) (by norm_num) S14.cert (by decide +kernel)
+    · exact evenAt_of_cert (k := 8) (by norm_num) S16.cert (by decide +kernel)
 
 /-- The odd case of the Odd Sum conjecture is false for the length 17. Thus 17 is the
 smallest length for which the conjecture is false. -/

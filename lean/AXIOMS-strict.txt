@@ -1,0 +1,12 @@
+'RC.searchS_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.expandS_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.strict_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.rc_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.S17.cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.S16.cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.S15.cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.rc17_same' does not depend on any axioms
+'RC.rc17_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.rc17_all_violate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.oddSum_holds_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RC.oddSumOddAt_8_false' depends on axioms: [propext, Classical.choice, Quot.sound]
